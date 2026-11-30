@@ -1,0 +1,1903 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EscalaManager • M.Costa Soluções Tecnológicas LTDA.</title>
+  <style>
+    :root {
+      --bg: #08080a;
+      --surface: #111215;
+      --surface-soft: #17191e;
+      --surface-hover: #1e2128;
+      --text: #f7f6f2;
+      --muted: #a7a49b;
+      --gold: #d4af37;
+      --gold-bright: #ebd073;
+      --gold-dim: rgba(212, 175, 55, 0.14);
+      --border: rgba(212, 175, 55, 0.22);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --nav-bg: #0c0d10;
+      --danger: #fca5a5;
+      --danger-border: rgba(239, 68, 68, 0.45);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: radial-gradient(circle at top, #15140f 0%, var(--bg) 52%);
+      color: var(--text);
+      padding-bottom: 120px;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      background: rgba(17, 18, 21, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .brand-block { display: flex; align-items: center; gap: 11px; }
+    .brand-name { font-weight: 700; color: var(--gold-bright); font-size: 13px; letter-spacing: 0.02em; }
+    .brand-sub { font-size: 11px; color: var(--muted); }
+
+    .sync-dot {
+      color: var(--gold-bright);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--gold-dim);
+      border: 1px solid var(--border);
+    }
+    .sync-dot::before { content: "•"; font-size: 16px; line-height: 1; color: var(--gold); }
+
+    .container { max-width: 800px; margin: 0 auto; padding: 22px 16px; }
+    .eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    h1 { font-size: 28px; line-height: 1.15; margin-bottom: 6px; color: var(--text); font-weight: 700; }
+    .subtitle { color: var(--muted); font-size: 14px; margin-bottom: 18px; }
+
+    .btn {
+      background: linear-gradient(135deg, var(--gold-bright) 0%, var(--gold) 100%);
+      color: #09090b;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: filter 0.15s ease, transform 0.1s ease;
+    }
+    .btn:hover { filter: brightness(1.06); }
+    .btn:active { transform: translateY(1px); }
+    .btn-sm { padding: 7px 12px; font-size: 12px; }
+    .btn-secondary {
+      background: var(--surface-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-weight: 600;
+    }
+    .btn-secondary:hover { background: var(--surface-hover); border-color: var(--gold); }
+    .btn-danger {
+      background: var(--surface-soft);
+      color: var(--danger);
+      border: 1px solid var(--danger-border);
+      font-weight: 600;
+    }
+    .btn:disabled { opacity: 0.35; cursor: not-allowed; filter: none; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin: 18px 0 24px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 2px solid var(--gold);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .stat-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 8px; }
+    .stat-value { font-size: 26px; font-weight: 700; margin-bottom: 4px; color: var(--text); }
+    .stat-sub { font-size: 12px; color: var(--muted); }
+
+    .section-header { display: flex; justify-content: space-between; align-items: center; margin: 20px 0 12px; gap: 12px; flex-wrap: wrap; }
+    .empty-box {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      padding: 32px 20px;
+      text-align: center;
+    }
+    .empty-box h3 { font-size: 18px; margin-bottom: 6px; color: var(--text); }
+    .empty-box p { color: var(--muted); font-size: 14px; margin-bottom: 16px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 15px;
+      margin-bottom: 12px;
+      transition: border-color 0.15s ease;
+    }
+    .card:hover { border-color: var(--border); }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--text);
+      border: 1px solid var(--border-subtle);
+    }
+    .badge-money, .badge-role {
+      background: var(--gold-dim);
+      color: var(--gold-bright);
+      border-color: var(--border);
+    }
+    .badge-suspended {
+      background: rgba(239, 68, 68, 0.14);
+      color: var(--danger);
+      border-color: var(--danger-border);
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow-x: auto;
+      margin-bottom: 16px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid var(--border-subtle); white-space: nowrap; }
+    th {
+      background: var(--surface-soft);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--gold);
+    }
+    tr:last-child td { border-bottom: none; }
+
+    .account-finance {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 11px;
+      margin-top: 12px;
+      font-size: 12px;
+    }
+    .account-finance strong { display: block; font-size: 15px; margin-top: 3px; color: var(--text); }
+
+    select, input, textarea {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 14px;
+      color: var(--text);
+      width: 100%;
+    }
+    select:focus, input:focus, textarea:focus { outline: none; border-color: var(--gold-bright); }
+    .inline-select, .inline-input { width: auto; padding: 7px 10px; font-size: 12px; }
+
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .field label { font-size: 12px; font-weight: 600; color: var(--gold-bright); }
+
+    .photo-strip { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .photo-item { width: 96px; font-size: 10px; color: var(--muted); }
+    .photo-item img { width: 96px; height: 68px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border); }
+
+    .login-box {
+      max-width: 440px;
+      margin: 32px auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--gold);
+      border-radius: 16px;
+      padding: 24px;
+    }
+
+    .signature-footer {
+      max-width: 800px;
+      margin: 24px auto 12px;
+      padding: 15px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .sig-line {
+      border-top: 1px solid var(--gold);
+      padding-top: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      min-width: 240px;
+    }
+    .sig-line strong { color: var(--gold-bright); display: block; font-size: 13px; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 20;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      width: 100%;
+      max-width: 450px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: var(--nav-bg);
+      border-top: 1px solid var(--border);
+      display: grid;
+      padding: 8px 0; z-index: 10;
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      font-size: 12px; padding: 6px; cursor: pointer;
+    }
+    .nav-btn.active {
+      color: var(--gold-bright);
+      background: var(--gold-dim);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin: 0 8px;
+      font-weight: 700;
+    }
+
+    @media print {
+      .topbar, .bottom-nav, .no-print, .modal-backdrop { display: none !important; }
+      body { background: #fff; color: #111; padding-bottom: 0; }
+      .container, .signature-footer { max-width: 100%; padding: 0; margin-top: 16px; }
+      .card, .stat-card, .table-wrap, .signature-footer { background: #fff; color: #111; border-color: #ccc; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <template id="logo-svg-template">
+    <svg width="36" height="36" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo M.Costa Soluções Tecnológicas LTDA.">
+      <rect x="2" y="2" width="44" height="44" rx="11" fill="#0b0c0e" stroke="#d4af37" stroke-width="2"/>
+      <path d="M11 32V16L18.5 25L26 16V32" stroke="#f7f6f2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M37 18.5C35.5 16.8 33.4 16 31.2 16C27.3 16 24.5 19.3 24.5 24C24.5 28.7 27.3 32 31.2 32C33.5 32 35.6 31.1 37 29.3" stroke="#ebd073" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="37.5" cy="24" r="2.3" fill="#d4af37"/>
+    </svg>
+  </template>
+
+  <div class="topbar">
+    <div class="brand-block">
+      <span id="top-logo"></span>
+      <div>
+        <div class="brand-name" id="top-brand-title">M.Costa Soluções Tecnológicas LTDA.</div>
+        <div class="brand-sub" id="session-banner"></div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;" id="topbar-actions"></div>
+  </div>
+
+  <main class="container" id="app"></main>
+
+  <footer class="signature-footer" id="signature-box">
+    <div class="brand-block">
+      <span id="footer-logo"></span>
+      <div>
+        <div class="brand-name">M.Costa Soluções Tecnológicas LTDA.</div>
+        <div class="brand-sub" id="footer-sub">Tecnologia Licenciada • Ambientes Independentes</div>
+      </div>
+    </div>
+    <div class="sig-line">
+      <strong>M.Costa Soluções Tecnológicas LTDA.</strong>
+      <span>Assinatura Digital do Sistema</span>
+    </div>
+  </footer>
+
+  <!-- Modal ADM Master: Nova Licença de Gestor (Empresa) -->
+  <div class="modal-backdrop" id="tenant-modal">
+    <div class="modal">
+      <div class="eyebrow">ADM Master • Emissão de Licença</div>
+      <h3 style="margin-bottom:6px;color:var(--gold-bright);">Cadastrar Gestor (Empresa Independente)</h3>
+      <div class="subtitle" style="margin-bottom:14px;">O gestor receberá acesso exclusivo e totalmente desvinculado de outras empresas e do ADM Master, com grade de até 30 agentes.</div>
+      <form id="tenant-form">
+        <div class="field">
+          <label>Nome da Empresa / Gestor Contratante</label>
+          <input type="text" id="ten-company" required placeholder="Ex.: Alpha Segurança & Eventos LTDA" />
+        </div>
+        <div class="field">
+          <label>Nome do Responsável (Gestor)</label>
+          <input type="text" id="ten-manager-name" required placeholder="Ex.: Carlos Mendes" />
+        </div>
+        <div class="field">
+          <label>E-mail de acesso do Gestor</label>
+          <input type="email" id="ten-email" required placeholder="Ex.: gestor@alphaseguranca.com.br" />
+        </div>
+        <div class="field">
+          <label>WhatsApp do Gestor (para envio da chave de acesso)</label>
+          <input type="tel" id="ten-phone" placeholder="Ex.: 67999998888" />
+        </div>
+        <div class="actions" style="justify-content:flex-end;">
+          <button type="button" class="btn btn-secondary" onclick="closeTenantModal()">Cancelar</button>
+          <button type="submit" class="btn">Gerar Licença Independente</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal ADM Master: Editar Licença de Gestor -->
+  <div class="modal-backdrop" id="edit-tenant-modal">
+    <div class="modal">
+      <div class="eyebrow">ADM Master • Manutenção de Licença</div>
+      <h3 style="margin-bottom:14px;color:var(--gold-bright);">Editar Dados da Licença</h3>
+      <form id="edit-tenant-form">
+        <input type="hidden" id="edit-ten-id" />
+        <div class="field">
+          <label>Empresa / Contratante</label>
+          <input type="text" id="edit-ten-company" required />
+        </div>
+        <div class="field">
+          <label>Nome do Gestor</label>
+          <input type="text" id="edit-ten-manager-name" required />
+        </div>
+        <div class="field">
+          <label>E-mail de acesso</label>
+          <input type="email" id="edit-ten-email" required />
+        </div>
+        <div class="field">
+          <label>WhatsApp</label>
+          <input type="tel" id="edit-ten-phone" />
+        </div>
+        <div class="actions" style="justify-content:flex-end;">
+          <button type="button" class="btn btn-secondary" onclick="closeEditTenantModal()">Cancelar</button>
+          <button type="submit" class="btn">Salvar Licença</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal de Encaminhamento / Notificação via WhatsApp (Escala ou Convite) -->
+  <div class="modal-backdrop" id="whatsapp-modal">
+    <div class="modal">
+      <div class="eyebrow" id="wa-eyebrow">Encaminhamento operacional</div>
+      <h3 style="margin-bottom:6px;color:var(--gold-bright);" id="wa-modal-title">Notificar via WhatsApp</h3>
+      <div class="subtitle" id="wa-modal-subtitle" style="margin-bottom:14px;"></div>
+
+      <div class="field" id="wa-recipient-wrap">
+        <label>Selecionar destinatário</label>
+        <select id="wa-agent-select" onchange="onWaAgentChange()"></select>
+      </div>
+
+      <div class="field">
+        <label>Telefone / WhatsApp (com DDD)</label>
+        <input type="tel" id="wa-phone-input" placeholder="Ex.: 67999998888" oninput="updateWaPreview()" />
+      </div>
+
+      <div class="field">
+        <label>Link de acesso direto</label>
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="wa-invite-link" readonly />
+          <button type="button" class="btn btn-secondary btn-sm" onclick="copyInviteLink()">Copiar</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Mensagem formatada para encaminhamento</label>
+        <textarea id="wa-message-preview" rows="7" oninput="updateWaLinkOnly()"></textarea>
+      </div>
+
+      <div class="actions" style="justify-content:space-between;align-items:center;">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeWhatsappModal()">Fechar</button>
+        <a id="wa-send-anchor" href="#" target="_blank" rel="noopener noreferrer" class="btn">
+          Abrir WhatsApp e enviar
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal do Gestor: Editar Conta de Agente da Própria Empresa -->
+  <div class="modal-backdrop" id="edit-agent-modal">
+    <div class="modal">
+      <div class="eyebrow">Equipe da Empresa</div>
+      <h3 style="margin-bottom:14px;color:var(--gold-bright);">Editar conta do agente</h3>
+      <form id="edit-agent-form">
+        <input type="hidden" id="edit-agent-id" />
+        <div class="field">
+          <label>Nome do agente</label>
+          <input type="text" id="edit-agent-name" required />
+        </div>
+        <div class="field">
+          <label>E-mail de acesso do agente</label>
+          <input type="email" id="edit-agent-email" required />
+        </div>
+        <div class="field">
+          <label>WhatsApp / Telefone (com DDD)</label>
+          <input type="tel" id="edit-agent-phone" placeholder="Ex.: 67999998888" />
+        </div>
+        <div class="actions" style="justify-content:flex-end;">
+          <button type="button" class="btn btn-secondary" onclick="closeEditAgentModal()">Cancelar</button>
+          <button type="submit" class="btn">Salvar alterações</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal do Gestor: Lotar Posto / Nova Escala -->
+  <div class="modal-backdrop" id="service-modal">
+    <div class="modal">
+      <h3 style="margin-bottom:14px;color:var(--gold-bright);">Lotar posto / Novo serviço</h3>
+      <form id="service-form">
+        <div class="field">
+          <label>Posto / Local de atuação</label>
+          <input type="text" id="srv-location" required placeholder="Ex.: Posto Central — Portaria A" />
+        </div>
+        <div class="field">
+          <label>Descrição / Função</label>
+          <input type="text" id="srv-title" required placeholder="Ex.: Controle de acesso e ronda" />
+        </div>
+        <div class="field">
+          <label>Agente da sua equipe</label>
+          <select id="srv-agent" required></select>
+        </div>
+        <div class="field">
+          <label>Data</label>
+          <input type="date" id="srv-date" required />
+        </div>
+        <div class="field">
+          <label>Horário de início</label>
+          <input type="time" id="srv-start" required />
+        </div>
+        <div class="field">
+          <label>Horário de término previsto</label>
+          <input type="time" id="srv-end" required />
+        </div>
+        <div class="field">
+          <label>WhatsApp do agente (opcional)</label>
+          <input type="tel" id="srv-phone" placeholder="Ex.: 67999998888" />
+        </div>
+        <div class="field">
+          <label>Valor da diária (R$)</label>
+          <input type="number" id="srv-rate" step="0.01" min="0" required placeholder="Ex.: 180.00" />
+        </div>
+        <div class="actions" style="justify-content:flex-end;">
+          <button type="button" class="btn btn-secondary" onclick="closeServiceModal()">Cancelar</button>
+          <button type="submit" class="btn">Salvar lotação</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal do Gestor: Registrar Pagamento -->
+  <div class="modal-backdrop" id="pay-modal">
+    <div class="modal">
+      <h3 style="margin-bottom:6px;color:var(--gold-bright);">Registrar pagamento</h3>
+      <div class="subtitle" id="pay-agent-info" style="margin-bottom:14px;"></div>
+      <form id="pay-form">
+        <input type="hidden" id="pay-agent-id" />
+        <div class="field">
+          <label>Valor a pagar (R$)</label>
+          <input type="number" id="pay-amount" step="0.01" min="0.01" required />
+        </div>
+        <div class="field">
+          <label>Observação</label>
+          <input type="text" id="pay-note" placeholder="Ex.: Fechamento semanal via PIX" />
+        </div>
+        <div class="actions" style="justify-content:flex-end;">
+          <button type="button" class="btn btn-secondary" onclick="closePayModal()">Cancelar</button>
+          <button type="submit" class="btn">Confirmar pagamento</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal de Configuração da Ligação Supabase (URL + Chave Pública anon) -->
+  <div class="modal-backdrop" id="supabase-config-modal">
+    <div class="modal">
+      <div class="eyebrow">Base de Dados na Nuvem • Supabase</div>
+      <h3 style="margin-bottom:6px;color:var(--gold-bright);">Configurar Ligação ao Supabase</h3>
+      <div class="subtitle" style="margin-bottom:14px;">Ligue o sistema ao projeto <strong>EscalaManager</strong> usando a chave pública (<code>anon</code> / publishable). Nunca use a chave <code>service_role</code> no navegador.</div>
+      <form id="supabase-config-form">
+        <div class="field">
+          <label>Project URL do Supabase</label>
+          <input type="url" id="sb-url-input" required placeholder="https://liqwvrrliggeefyvbgua.supabase.co" />
+        </div>
+        <div class="field">
+          <label>Chave Pública (anon / publishable key)</label>
+          <input type="text" id="sb-key-input" required placeholder="Cole aqui a chave pública anon (eyJ...) do Supabase" />
+        </div>
+        <div class="actions" style="justify-content:space-between;">
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn btn-danger btn-sm" onclick="clearSupabaseConfig()">Desligar Nuvem</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="testSupabaseConnection()">Testar</button>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="closeSupabaseConfigModal()">Cancelar</button>
+            <button type="submit" class="btn btn-sm">Guardar e Sincronizar</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <nav class="bottom-nav no-print" id="bottom-nav"></nav>
+
+  <script>
+    // ==================== INTEGRAÇÃO SUPABASE (NUVEM ISOLADA POR EMPRESA) ====================
+    const DEFAULT_SUPABASE_URL = "https://liqwvrrliggeefyvbgua.supabase.co";
+    const SB_CONFIG_KEY = "mcosta_sb_config_v1";
+    const DEFAULT_SUPABASE_PUBLISHABLE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxpcXd2cnJsaWdnZWVmeXZiZ3VhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5ODM4MzEsImV4cCI6MjExMTU1OTgzMX0.VzJVVL9EELEuNPTUCwDFa5Lvet66L6nWB7eNOpwbSMw";
+
+    function getSupabaseConfig() {
+      const saved = JSON.parse(localStorage.getItem(SB_CONFIG_KEY) || "null");
+      return {
+        url: (saved && saved.url) ? saved.url.replace(/\/+$/, "") : DEFAULT_SUPABASE_URL,
+        anonKey: (saved && "anonKey" in saved) ? (saved.anonKey || "").trim() : DEFAULT_SUPABASE_PUBLISHABLE_KEY
+      };
+    }
+
+    function isSupabaseConnected() {
+      const cfg = getSupabaseConfig();
+      return Boolean(cfg.url && cfg.anonKey);
+    }
+
+    function openSupabaseConfigModal() {
+      const cfg = getSupabaseConfig();
+      document.getElementById("sb-url-input").value = cfg.url || DEFAULT_SUPABASE_URL;
+      document.getElementById("sb-key-input").value = cfg.anonKey || "";
+      document.getElementById("supabase-config-modal").classList.add("open");
+    }
+
+    function closeSupabaseConfigModal() {
+      document.getElementById("supabase-config-modal").classList.remove("open");
+    }
+
+    function clearSupabaseConfig() {
+      localStorage.removeItem(SB_CONFIG_KEY);
+      closeSupabaseConfigModal();
+      render();
+      alert("Ligação à nuvem removida. O sistema continua a funcionar localmente.");
+    }
+
+    document.getElementById("supabase-config-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const url = document.getElementById("sb-url-input").value.trim().replace(/\/+$/, "");
+      const anonKey = document.getElementById("sb-key-input").value.trim();
+      localStorage.setItem(SB_CONFIG_KEY, JSON.stringify({ url, anonKey }));
+      closeSupabaseConfigModal();
+      await syncFromSupabase();
+      render();
+    });
+
+    function genUUID() {
+      if (typeof crypto !== "undefined" && crypto.randomUUID) return crypto.randomUUID();
+      return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => {
+        const r = Math.random() * 16 | 0;
+        return (c === "x" ? r : (r & 0x3 | 0x8)).toString(16);
+      });
+    }
+
+    let sbLastError = "";
+
+    async function sbWrite(path, method, bodyObj = null) {
+      if (!isSupabaseConnected()) return null;
+      try {
+        const opts = {
+          method,
+          headers: { "Prefer": "return=representation" }
+        };
+        if (bodyObj !== null) opts.body = JSON.stringify(bodyObj);
+        const res = await sbFetch(path, opts);
+        sbLastError = "";
+        return res;
+      } catch (err) {
+        sbLastError = err.message;
+        console.warn("Falha ao gravar no Supabase:", err.message);
+        return null;
+      }
+    }
+
+    let sbStatusMessage = "Pronto";
+
+    async function sbRpc(fnName, params = {}) {
+      const cfg = getSupabaseConfig();
+      if (!cfg.url || !cfg.anonKey) throw new Error("Supabase não configurado");
+      const res = await fetch(`${cfg.url}/rest/v1/rpc/${fnName}`, {
+        method: "POST",
+        headers: {
+          "apikey": cfg.anonKey,
+          "Authorization": `Bearer ${cfg.anonKey}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(params)
+      });
+      if (!res.ok) {
+        const txt = await res.text();
+        throw new Error(`RPC ${fnName} (${res.status}): ${txt}`);
+      }
+      if (res.status === 204) return null;
+      return await res.json();
+    }
+
+    async function testSupabaseConnection() {
+      try {
+        await sbFetch("tenants?select=id&limit=1");
+        sbLastError = "";
+        sbStatusMessage = "Conectado ao Supabase";
+        alert("Ligação ao Supabase confirmada com sucesso!");
+      } catch (err) {
+        sbLastError = err.message;
+        sbStatusMessage = "Erro / RLS";
+        alert("Aviso na ligação ao Supabase:\n" + err.message);
+      }
+      render();
+    }
+
+    async function sbFetch(path, options = {}) {
+      const cfg = getSupabaseConfig();
+      if (!cfg.url || !cfg.anonKey) throw new Error("Supabase não configurado");
+      const headers = {
+        "apikey": cfg.anonKey,
+        "Authorization": `Bearer ${cfg.anonKey}`,
+        "Content-Type": "application/json",
+        ...(options.headers || {})
+      };
+      const res = await fetch(`${cfg.url}/rest/v1/${path}`, { ...options, headers });
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`Erro Supabase (${res.status}): ${errText}`);
+      }
+      if (res.status === 204) return null;
+      return await res.json();
+    }
+
+    async function syncFromSupabase() {
+      if (!isSupabaseConnected()) return;
+      try {
+        const [sbTenants, sbAgents, sbServices, sbPayouts] = await Promise.all([
+          sbFetch("tenants?select=*&order=created_at.asc"),
+          sbFetch("agents?select=*&order=created_at.asc"),
+          sbFetch("services?select=*&order=start_at.asc"),
+          sbFetch("payouts?select=*&order=paid_at.asc")
+        ]);
+
+        if (Array.isArray(sbTenants) && sbTenants.length > 0) {
+          state.tenants = sbTenants.map(t => ({
+            id: t.id,
+            companyName: t.company_name,
+            managerName: t.manager_name,
+            managerEmail: t.manager_email,
+            managerPhone: t.manager_phone || "",
+            accessKey: t.access_key,
+            status: t.status || "active",
+            createdAt: t.created_at,
+            agents: sbAgents
+              .filter(a => a.tenant_id === t.id)
+              .map(a => ({
+                id: a.id,
+                name: a.name,
+                email: a.email,
+                phone: a.phone || "",
+                accessCode: a.access_code
+              })),
+            services: sbServices
+              .filter(s => s.tenant_id === t.id)
+              .map(s => ({
+                id: s.id,
+                location: s.location,
+                title: s.title,
+                date: s.service_date,
+                startTime: (s.start_time || "").slice(0, 5),
+                endTime: (s.end_time || "").slice(0, 5),
+                startAt: s.start_at,
+                expectedEndAt: s.expected_end_at,
+                dailyRate: Number(s.daily_rate || 0),
+                arrivedAt: s.arrived_at,
+                departedAt: s.departed_at,
+                status: s.status,
+                agentId: s.agent_id,
+                photos: Array.isArray(s.photos) ? s.photos : []
+              })),
+            payouts: sbPayouts
+              .filter(p => p.tenant_id === t.id)
+              .map(p => ({
+                id: p.id,
+                agentId: p.agent_id,
+                amount: Number(p.amount || 0),
+                note: p.note || "",
+                paidAt: p.paid_at
+              }))
+          }));
+          if (state.session.tenantId && !state.tenants.some(t => t.id === state.session.tenantId && t.status === "active")) {
+            state.session = { mode: "logged_out", tenantId: null, agentId: null };
+          }
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        }
+      } catch (err) {
+        console.warn("Sincronização Supabase pendente ou RLS restrito:", err.message);
+      }
+    }
+
+    const PLATFORM_OWNER = "M.Costa Soluções Tecnológicas LTDA.";
+    const STORAGE_KEY = "mcosta_saas_isolated_v2";
+    const MAX_AGENTS_PER_TENANT = 30;
+    const todayISO = new Date().toISOString().slice(0, 10);
+
+    function injectLogos() {
+      const tpl = document.getElementById("logo-svg-template").innerHTML;
+      document.getElementById("top-logo").innerHTML = tpl;
+      document.getElementById("footer-logo").innerHTML = tpl;
+    }
+
+    function formatBRL(val) {
+      return Number(val || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function formatDateBR(isoDate) {
+      if (!isoDate) return "";
+      const [y, m, d] = isoDate.split("-");
+      return `${d}/${m}/${y}`;
+    }
+
+    function generateAccessKey() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let code = "MC-";
+      for (let i = 0; i < 6; i++) {
+        code += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return code;
+    }
+
+    function defaultState() {
+      return {
+        session: { mode: "logged_out", tenantId: null, agentId: null },
+        activeTab: "overview",
+        selectedDate: todayISO,
+        masterAdmin: {
+          name: "ADM Master",
+          email: "master@mcostatech.com.br",
+          masterKey: "MASTER-2026"
+        },
+        tenants: []
+      };
+    }
+
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultState();
+
+    (function handleUrlEntry() {
+      const params = new URLSearchParams(window.location.search);
+      const tenId = params.get("empresa");
+      const key = params.get("chave");
+      const agtId = params.get("agente");
+      const code = params.get("codigo");
+      if (!tenId) return;
+      const ten = state.tenants.find(t => t.id === tenId && t.status === "active");
+      if (!ten) return;
+
+      if (key && ten.accessKey.toUpperCase() === key.toUpperCase()) {
+        state.session = { mode: "tenant_manager", tenantId: ten.id, agentId: null };
+        state.activeTab = "overview";
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } else if (agtId && code) {
+        const agt = ten.agents.find(a => a.id === agtId && a.accessCode.toUpperCase() === code.toUpperCase());
+        if (agt) {
+          state.session = { mode: "tenant_agent", tenantId: ten.id, agentId: agt.id };
+          state.activeTab = "overview";
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        }
+      }
+    })();
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      render();
+    }
+
+    function getActiveTenant() {
+      if (!state.session.tenantId) return null;
+      return state.tenants.find(t => t.id === state.session.tenantId) || null;
+    }
+
+    function getActiveAgent() {
+      const ten = getActiveTenant();
+      if (!ten || !state.session.agentId) return null;
+      return ten.agents.find(a => a.id === state.session.agentId) || null;
+    }
+
+    function logoutToPortal() {
+      state.session = { mode: "logged_out", tenantId: null, agentId: null };
+      state.activeTab = "overview";
+      saveState();
+    }
+
+    function enterTenantManagerSession(tenantId) {
+      const ten = state.tenants.find(t => t.id === tenantId);
+      if (!ten) return;
+      if (ten.status !== "active") {
+        return alert("Esta licença está suspensa.");
+      }
+      state.session = { mode: "tenant_manager", tenantId: ten.id, agentId: null };
+      state.activeTab = "overview";
+      saveState();
+    }
+
+    function enterTenantAgentSession(tenantId, agentId) {
+      const ten = state.tenants.find(t => t.id === tenantId);
+      if (!ten || ten.status !== "active") return alert("Acesso da empresa indisponível.");
+      const agt = ten.agents.find(a => a.id === agentId);
+      if (!agt) return alert("Agente não encontrado nesta empresa.");
+      state.session = { mode: "tenant_agent", tenantId: ten.id, agentId: agt.id };
+      state.activeTab = "overview";
+      saveState();
+    }
+
+    function handlePortalLogin(e) {
+      e.preventDefault();
+      const loginType = document.getElementById("login-role").value;
+      const email = document.getElementById("login-email").value.trim().toLowerCase();
+      const secret = document.getElementById("login-secret").value.trim().toUpperCase();
+
+      if (!secret) return alert("Informe a Chave de Acesso ou Código.");
+
+      if (loginType === "master") {
+        if (email === state.masterAdmin.email.toLowerCase() && secret === state.masterAdmin.masterKey.toUpperCase()) {
+          state.session = { mode: "master", tenantId: null, agentId: null };
+          state.activeTab = "overview";
+          return saveState();
+        }
+        return alert("Credenciais do ADM Master inválidas.");
+      }
+
+      if (loginType === "manager") {
+        const ten = state.tenants.find(
+          t => t.managerEmail.toLowerCase() === email && t.accessKey.toUpperCase() === secret
+        );
+        if (!ten) return alert("E-mail ou Chave de Acesso do Gestor inválidos.");
+        if (ten.status !== "active") return alert("Licença suspensa. Entre em contato com o suporte.");
+        return enterTenantManagerSession(ten.id);
+      }
+
+      if (loginType === "agent") {
+        for (const ten of state.tenants) {
+          if (ten.status !== "active") continue;
+          const agt = ten.agents.find(
+            a => a.email.toLowerCase() === email && a.accessCode.toUpperCase() === secret
+          );
+          if (agt) {
+            return enterTenantAgentSession(ten.id, agt.id);
+          }
+        }
+        return alert("E-mail ou código de acesso do agente inválidos.");
+      }
+    }
+
+    function openTenantModal() {
+      if (state.session.mode !== "master") return;
+      document.getElementById("tenant-modal").classList.add("open");
+    }
+
+    function closeTenantModal() {
+      document.getElementById("tenant-modal").classList.remove("open");
+    }
+
+    document.getElementById("tenant-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (state.session.mode !== "master") return;
+
+      const newTenant = {
+        id: genUUID(),
+        companyName: document.getElementById("ten-company").value.trim(),
+        managerName: document.getElementById("ten-manager-name").value.trim(),
+        managerEmail: document.getElementById("ten-email").value.trim(),
+        managerPhone: document.getElementById("ten-phone").value.trim(),
+        accessKey: generateAccessKey(),
+        status: "active",
+        createdAt: new Date().toISOString(),
+        agents: [],
+        services: [],
+        payouts: []
+      };
+
+      state.tenants.push(newTenant);
+      sbWrite("tenants", "POST", {
+        id: newTenant.id,
+        company_name: newTenant.companyName,
+        manager_name: newTenant.managerName,
+        manager_email: newTenant.managerEmail,
+        manager_phone: newTenant.managerPhone,
+        access_key: newTenant.accessKey,
+        status: newTenant.status,
+        max_agents: MAX_AGENTS_PER_TENANT
+      });
+      closeTenantModal();
+      e.target.reset();
+      saveState();
+      openWhatsappForTenantLicense(newTenant);
+    });
+
+    function openEditTenantModal(tenantId) {
+      if (state.session.mode !== "master") return;
+      const ten = state.tenants.find(t => t.id === tenantId);
+      if (!ten) return;
+
+      document.getElementById("edit-ten-id").value = ten.id;
+      document.getElementById("edit-ten-company").value = ten.companyName;
+      document.getElementById("edit-ten-manager-name").value = ten.managerName;
+      document.getElementById("edit-ten-email").value = ten.managerEmail;
+      document.getElementById("edit-ten-phone").value = ten.managerPhone || "";
+      document.getElementById("edit-tenant-modal").classList.add("open");
+    }
+
+    function closeEditTenantModal() {
+      document.getElementById("edit-tenant-modal").classList.remove("open");
+    }
+
+    document.getElementById("edit-tenant-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (state.session.mode !== "master") return;
+      const tenId = document.getElementById("edit-ten-id").value;
+      const ten = state.tenants.find(t => t.id === tenId);
+      if (!ten) return;
+
+      ten.companyName = document.getElementById("edit-ten-company").value.trim();
+      ten.managerName = document.getElementById("edit-ten-manager-name").value.trim();
+      ten.managerEmail = document.getElementById("edit-ten-email").value.trim();
+      ten.managerPhone = document.getElementById("edit-ten-phone").value.trim();
+      sbWrite(`tenants?id=eq.${encodeURIComponent(ten.id)}`, "PATCH", {
+        company_name: ten.companyName,
+        manager_name: ten.managerName,
+        manager_email: ten.managerEmail,
+        manager_phone: ten.managerPhone
+      });
+      closeEditTenantModal();
+      saveState();
+    });
+
+    function toggleTenantStatus(tenantId) {
+      if (state.session.mode !== "master") return;
+      const ten = state.tenants.find(t => t.id === tenantId);
+      if (!ten) return;
+      ten.status = ten.status === "active" ? "suspended" : "active";
+      sbWrite(`tenants?id=eq.${encodeURIComponent(ten.id)}`, "PATCH", { status: ten.status });
+      saveState();
+    }
+
+    function regenerateTenantKey(tenantId) {
+      if (state.session.mode !== "master") return;
+      const ten = state.tenants.find(t => t.id === tenantId);
+      if (!ten) return;
+      if (!confirm(`Gerar nova chave de acesso para "${ten.companyName}"? A chave anterior deixará de funcionar.`)) return;
+      ten.accessKey = generateAccessKey();
+      sbWrite(`tenants?id=eq.${encodeURIComponent(ten.id)}`, "PATCH", { access_key: ten.accessKey });
+      saveState();
+    }
+
+    function deleteTenant(tenantId) {
+      if (state.session.mode !== "master") return;
+      const ten = state.tenants.find(t => t.id === tenantId);
+      if (!ten) return;
+      if (!confirm(`Excluir permanentemente a licença e o ambiente isolado de "${ten.companyName}"?`)) return;
+      state.tenants = state.tenants.filter(t => t.id !== tenantId);
+      sbWrite(`tenants?id=eq.${encodeURIComponent(tenantId)}`, "DELETE");
+      saveState();
+    }
+
+    function addTenantAgent() {
+      if (state.session.mode !== "tenant_manager") return;
+      const ten = getActiveTenant();
+      if (!ten) return;
+
+      if (ten.agents.length >= MAX_AGENTS_PER_TENANT) {
+        return alert(`Limite atingido: sua grade permite até ${MAX_AGENTS_PER_TENANT} contas de agentes.`);
+      }
+
+      const nextNum = ten.agents.length + 1;
+      const slug = ten.companyName.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 12) || "empresa";
+      const newAgent = {
+        id: genUUID(),
+        name: `Agente ${nextNum}`,
+        email: `agente${nextNum}@${slug}.com.br`,
+        phone: "",
+        accessCode: "AG-" + Math.floor(1000 + Math.random() * 9000)
+      };
+      ten.agents.push(newAgent);
+      sbWrite("agents", "POST", {
+        id: newAgent.id,
+        tenant_id: ten.id,
+        name: newAgent.name,
+        email: newAgent.email,
+        phone: newAgent.phone,
+        access_code: newAgent.accessCode
+      });
+      saveState();
+    }
+
+    function openEditAgentModal(agentId) {
+      if (state.session.mode !== "tenant_manager") return;
+      const ten = getActiveTenant();
+      const agent = ten?.agents.find(a => a.id === agentId);
+      if (!agent) return;
+
+      document.getElementById("edit-agent-id").value = agent.id;
+      document.getElementById("edit-agent-name").value = agent.name;
+      document.getElementById("edit-agent-email").value = agent.email;
+      document.getElementById("edit-agent-phone").value = agent.phone || "";
+      document.getElementById("edit-agent-modal").classList.add("open");
+    }
+
+    function closeEditAgentModal() {
+      document.getElementById("edit-agent-modal").classList.remove("open");
+    }
+
+    document.getElementById("edit-agent-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (state.session.mode !== "tenant_manager") return;
+      const ten = getActiveTenant();
+      const agentId = document.getElementById("edit-agent-id").value;
+      const agent = ten?.agents.find(a => a.id === agentId);
+      if (!agent) return;
+
+      agent.name = document.getElementById("edit-agent-name").value.trim();
+      agent.email = document.getElementById("edit-agent-email").value.trim();
+      agent.phone = document.getElementById("edit-agent-phone").value.trim();
+      sbWrite(`agents?id=eq.${encodeURIComponent(agent.id)}`, "PATCH", {
+        name: agent.name,
+        email: agent.email,
+        phone: agent.phone
+      });
+      closeEditAgentModal();
+      saveState();
+    });
+
+    function removeTenantAgent(agentId) {
+      if (state.session.mode !== "tenant_manager") return;
+      const ten = getActiveTenant();
+      const agent = ten?.agents.find(a => a.id === agentId);
+      if (!agent) return;
+
+      if (!confirm(`Remover o agente "${agent.name}" da grade da sua empresa?`)) return;
+      ten.agents = ten.agents.filter(a => a.id !== agentId);
+      sbWrite(`agents?id=eq.${encodeURIComponent(agentId)}`, "DELETE");
+      saveState();
+    }
+
+    function getAgentFinance(ten, agentId) {
+      const myServices = ten.services.filter(s => s.agentId === agentId);
+      const earned = myServices
+        .filter(s => s.status === "completed")
+        .reduce((acc, s) => acc + Number(s.dailyRate || 0), 0);
+
+      const scheduledValue = myServices
+        .filter(s => s.status === "scheduled" || s.status === "in_progress")
+        .reduce((acc, s) => acc + Number(s.dailyRate || 0), 0);
+
+      const paid = ten.payouts
+        .filter(p => p.agentId === agentId)
+        .reduce((acc, p) => acc + Number(p.amount || 0), 0);
+
+      const balanceDue = Math.max(0, earned - paid);
+      const scheduledDaysCount = new Set(myServices.map(s => s.date)).size;
+
+      return { earned, scheduledValue, paid, balanceDue, scheduledDaysCount, totalShifts: myServices.length };
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      render();
+    }
+
+    function openServiceModal(dateStr = state.selectedDate) {
+      if (state.session.mode !== "tenant_manager") return;
+      const ten = getActiveTenant();
+      const select = document.getElementById("srv-agent");
+      select.innerHTML = ten.agents.length
+        ? ten.agents.map(a => `<option value="${a.id}">${a.name} (${a.email})</option>`).join("")
+        : `<option value="" disabled selected>Adicione agentes na grade da sua empresa (até ${MAX_AGENTS_PER_TENANT})</option>`;
+
+      document.getElementById("srv-date").value = dateStr;
+      document.getElementById("service-modal").classList.add("open");
+    }
+
+    function closeServiceModal() {
+      document.getElementById("service-modal").classList.remove("open");
+    }
+
+    document.getElementById("service-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (state.session.mode !== "tenant_manager") return;
+      const ten = getActiveTenant();
+      if (!ten) return;
+
+      const agentId = document.getElementById("srv-agent").value;
+      const agent = ten.agents.find(a => a.id === agentId);
+      if (!agent) return alert("Selecione um agente da sua equipe.");
+
+      const phoneVal = document.getElementById("srv-phone").value.trim();
+      if (phoneVal) agent.phone = phoneVal;
+
+      const date = document.getElementById("srv-date").value;
+      const start = document.getElementById("srv-start").value;
+      const end = document.getElementById("srv-end").value;
+      const dailyRate = Number(document.getElementById("srv-rate").value || 0);
+
+      const createdService = {
+        id: genUUID(),
+        location: document.getElementById("srv-location").value.trim(),
+        title: document.getElementById("srv-title").value.trim(),
+        date,
+        startTime: start,
+        endTime: end,
+        startAt: `${date}T${start}:00`,
+        expectedEndAt: `${date}T${end}:00`,
+        dailyRate,
+        arrivedAt: null,
+        departedAt: null,
+        status: "scheduled",
+        agentId,
+        photos: []
+      };
+
+      ten.services.push(createdService);
+      if (phoneVal) {
+        sbWrite(`agents?id=eq.${encodeURIComponent(agent.id)}`, "PATCH", { phone: phoneVal });
+      }
+      sbWrite("services", "POST", {
+        id: createdService.id,
+        tenant_id: ten.id,
+        agent_id: createdService.agentId,
+        location: createdService.location,
+        title: createdService.title,
+        service_date: createdService.date,
+        start_time: createdService.startTime,
+        end_time: createdService.endTime,
+        start_at: new Date(createdService.startAt).toISOString(),
+        expected_end_at: new Date(createdService.expectedEndAt).toISOString(),
+        daily_rate: createdService.dailyRate,
+        status: createdService.status,
+        photos: []
+      });
+      state.selectedDate = date;
+      closeServiceModal();
+      e.target.reset();
+      saveState();
+      openWhatsappForwardModal(createdService, agentId);
+    });
+
+    function openPayModal(agentId) {
+      if (state.session.mode !== "tenant_manager") return;
+      const ten = getActiveTenant();
+      const agent = ten?.agents.find(a => a.id === agentId);
+      if (!agent) return;
+      const fin = getAgentFinance(ten, agentId);
+
+      document.getElementById("pay-agent-id").value = agentId;
+      document.getElementById("pay-agent-info").textContent =
+        `${agent.name} • A receber: ${formatBRL(fin.balanceDue)}`;
+      document.getElementById("pay-amount").value = fin.balanceDue > 0 ? fin.balanceDue.toFixed(2) : "";
+      document.getElementById("pay-note").value = "";
+      document.getElementById("pay-modal").classList.add("open");
+    }
+
+    function closePayModal() {
+      document.getElementById("pay-modal").classList.remove("open");
+    }
+
+    document.getElementById("pay-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (state.session.mode !== "tenant_manager") return;
+      const ten = getActiveTenant();
+      if (!ten) return;
+
+      const agentId = document.getElementById("pay-agent-id").value;
+      const amount = Number(document.getElementById("pay-amount").value);
+      const note = document.getElementById("pay-note").value.trim();
+      const fin = getAgentFinance(ten, agentId);
+
+      if (amount <= 0) return alert("Informe um valor maior que zero.");
+      if (amount > fin.balanceDue + 0.001) {
+        return alert(`Valor maior que o saldo a receber (${formatBRL(fin.balanceDue)}).`);
+      }
+
+      const newPayout = {
+        id: genUUID(),
+        agentId,
+        amount,
+        note,
+        paidAt: new Date().toISOString()
+      };
+      ten.payouts.push(newPayout);
+      sbWrite("payouts", "POST", {
+        id: newPayout.id,
+        tenant_id: ten.id,
+        agent_id: newPayout.agentId,
+        amount: newPayout.amount,
+        note: newPayout.note,
+        paid_at: newPayout.paidAt
+      });
+
+      closePayModal();
+      saveState();
+    });
+
+    function confirmArrival(id) {
+      const ten = getActiveTenant();
+      const srv = ten?.services.find(s => s.id === id);
+      if (!srv) return;
+      if (state.session.mode === "tenant_agent" && srv.agentId !== state.session.agentId) return;
+      srv.status = "in_progress";
+      srv.arrivedAt = new Date().toISOString();
+      sbWrite(`services?id=eq.${encodeURIComponent(srv.id)}`, "PATCH", {
+        status: srv.status,
+        arrived_at: srv.arrivedAt
+      });
+      saveState();
+    }
+
+    function canConfirmDeparture(srv) {
+      return Date.now() >= new Date(srv.expectedEndAt).getTime();
+    }
+
+    function confirmDeparture(id) {
+      const ten = getActiveTenant();
+      const srv = ten?.services.find(s => s.id === id);
+      if (!srv) return;
+      if (!canConfirmDeparture(srv)) {
+        return alert("A saída só pode ser confirmada após o horário previsto de término.");
+      }
+      srv.status = "completed";
+      srv.departedAt = new Date().toISOString();
+      sbWrite(`services?id=eq.${encodeURIComponent(srv.id)}`, "PATCH", {
+        status: srv.status,
+        departed_at: srv.departedAt
+      });
+      saveState();
+    }
+
+    function handlePhotoUpload(event, serviceId) {
+      const file = event.target.files[0];
+      const ten = getActiveTenant();
+      if (!file || !ten) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxWidth = 1024;
+          const scale = Math.min(1, maxWidth / img.width);
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+          const mediumQualityDataUrl = canvas.toDataURL("image/jpeg", 0.65);
+          const srv = ten.services.find(s => s.id === serviceId);
+          if (srv) {
+            srv.photos.push({
+              dataUrl: mediumQualityDataUrl,
+              timestamp: new Date().toLocaleString("pt-BR")
+            });
+            sbWrite(`services?id=eq.${encodeURIComponent(srv.id)}`, "PATCH", {
+              photos: srv.photos
+            });
+            saveState();
+          }
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    let waContext = { type: "agent", service: null, tenant: null };
+
+    function getBaseAppUrl() {
+      const base = window.location.href.split("#")[0].split("?")[0];
+      return base.startsWith("file://") ? "https://sistema.mcostatech.com.br/acesso" : base;
+    }
+
+    function normalizePhoneForWa(rawPhone) {
+      const digits = (rawPhone || "").replace(/\D/g, "");
+      if (!digits) return "";
+      if (digits.startsWith("55") && digits.length >= 12) return digits;
+      return "55" + digits;
+    }
+
+    function openWhatsappForTenantLicense(ten) {
+      waContext = { type: "tenant", service: null, tenant: ten };
+      const link = `${getBaseAppUrl()}?empresa=${encodeURIComponent(ten.id)}&chave=${encodeURIComponent(ten.accessKey)}`;
+
+      document.getElementById("wa-eyebrow").textContent = "ADM Master • Entrega de Acesso";
+      document.getElementById("wa-modal-title").textContent = "Enviar Licença Independente via WhatsApp";
+      document.getElementById("wa-modal-subtitle").textContent = `Empresa: ${ten.companyName} • Chave: ${ten.accessKey}`;
+      document.getElementById("wa-recipient-wrap").style.display = "none";
+      document.getElementById("wa-phone-input").value = ten.managerPhone || "";
+      document.getElementById("wa-invite-link").value = link;
+
+      document.getElementById("wa-message-preview").value = [
+        `*${PLATFORM_OWNER}*`,
+        `Olá *${ten.managerName}*, o acesso independente da empresa *${ten.companyName}* está ativado!`,
+        ``,
+        `🔐 *E-mail:* ${ten.managerEmail}`,
+        `🔑 *Chave de Acesso:* ${ten.accessKey}`,
+        `👥 *Grade contratada:* Até ${MAX_AGENTS_PER_TENANT} agentes exclusivos`,
+        `🔗 *Link direto:* ${link}`
+      ].join("\n");
+
+      updateWaLinkOnly();
+      document.getElementById("whatsapp-modal").classList.add("open");
+    }
+
+    function openWhatsappForwardModal(srv = null, preselectedAgentId = null) {
+      const ten = getActiveTenant();
+      if (!ten) return;
+      waContext = { type: "agent", service: srv, tenant: ten };
+
+      document.getElementById("wa-eyebrow").textContent = "Encaminhamento operacional";
+      document.getElementById("wa-modal-title").textContent = "Notificar agente via WhatsApp";
+      document.getElementById("wa-modal-subtitle").textContent = srv
+        ? `Escala criada: ${srv.location} (${formatDateBR(srv.date)} • ${srv.startTime}–${srv.endTime})`
+        : "Selecione o agente da sua equipe para enviar o link de convite e acesso.";
+
+      const select = document.getElementById("wa-agent-select");
+      document.getElementById("wa-recipient-wrap").style.display = "flex";
+      select.innerHTML = ten.agents
+        .map(a => `<option value="${a.id}" ${a.id === preselectedAgentId ? "selected" : ""}>${a.name} (${a.email})</option>`)
+        .join("");
+
+      onWaAgentChange();
+      document.getElementById("whatsapp-modal").classList.add("open");
+    }
+
+    function closeWhatsappModal() {
+      document.getElementById("whatsapp-modal").classList.remove("open");
+    }
+
+    function onWaAgentChange() {
+      if (waContext.type !== "agent") return;
+      const ten = waContext.tenant;
+      const agentId = document.getElementById("wa-agent-select").value;
+      const agent = ten?.agents.find(a => a.id === agentId);
+      if (!agent) return;
+
+      const inviteLink = `${getBaseAppUrl()}?empresa=${encodeURIComponent(ten.id)}&agente=${encodeURIComponent(agent.id)}&codigo=${encodeURIComponent(agent.accessCode)}`;
+      document.getElementById("wa-phone-input").value = agent.phone || "";
+      document.getElementById("wa-invite-link").value = inviteLink;
+
+      const lines = [
+        `*${ten.companyName}*`,
+        `Olá *${agent.name}*, você recebeu uma atualização de escala:`,
+        ``
+      ];
+      if (waContext.service) {
+        const s = waContext.service;
+        lines.push(`📍 *Posto/Local:* ${s.location}`);
+        lines.push(`🛠️ *Função:* ${s.title}`);
+        lines.push(`📅 *Data:* ${formatDateBR(s.date)}`);
+        lines.push(`⏰ *Horário:* ${s.startTime} às ${s.endTime}`);
+        lines.push(`💰 *Diária:* ${formatBRL(s.dailyRate)}`);
+        lines.push(``);
+      }
+      lines.push(`🔑 *Código de Acesso:* ${agent.accessCode}`);
+      lines.push(`🔗 *Link de Convite:* ${inviteLink}`);
+
+      document.getElementById("wa-message-preview").value = lines.join("\n");
+      updateWaLinkOnly();
+    }
+
+    function updateWaPreview() {
+      const rawPhone = document.getElementById("wa-phone-input").value.trim();
+      if (waContext.type === "tenant" && waContext.tenant) {
+        waContext.tenant.managerPhone = rawPhone;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } else if (waContext.type === "agent" && waContext.tenant) {
+        const agentId = document.getElementById("wa-agent-select").value;
+        const agent = waContext.tenant.agents.find(a => a.id === agentId);
+        if (agent) {
+          agent.phone = rawPhone;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        }
+      }
+      updateWaLinkOnly();
+    }
+
+    function updateWaLinkOnly() {
+      const rawPhone = document.getElementById("wa-phone-input").value;
+      const msg = document.getElementById("wa-message-preview").value;
+      const waPhone = normalizePhoneForWa(rawPhone);
+      const encodedText = encodeURIComponent(msg);
+      const url = waPhone
+        ? `https://wa.me/${waPhone}?text=${encodedText}`
+        : `https://wa.me/?text=${encodedText}`;
+      document.getElementById("wa-send-anchor").href = url;
+    }
+
+    function copyInviteLink() {
+      const input = document.getElementById("wa-invite-link");
+      input.select();
+      navigator.clipboard?.writeText(input.value).catch(() => {});
+      alert("Link copiado!");
+    }
+
+    function exportClosingPDF(targetAgentId = null) {
+      const ten = getActiveTenant();
+      if (!ten) return;
+      const agentsToInclude = targetAgentId
+        ? ten.agents.filter(a => a.id === targetAgentId)
+        : ten.agents;
+
+      const logoSvg = document.getElementById("logo-svg-template").innerHTML;
+      const win = window.open("", "_blank", "width=860,height=700");
+      if (!win) return alert("Permita pop-ups para gerar o fechamento em PDF.");
+
+      const rowsHtml = agentsToInclude.map(u => {
+        const fin = getAgentFinance(ten, u.id);
+        const userServices = ten.services.filter(s => s.agentId === u.id);
+        const shiftsList = userServices.length
+          ? "<ul>" + userServices.map(s => (
+              "<li>" +
+              formatDateBR(s.date) + " (" + s.startTime + "–" + s.endTime + ") — " +
+              "<strong>" + s.location + "</strong> (" + s.title + ") — " +
+              "Diária: <strong>" + formatBRL(s.dailyRate) + "</strong> " +
+              "[" + (s.status === "completed" ? "Concluído / Acumulado" : "Pendente/Agendado") + "]" +
+              "</li>"
+            )).join("") + "</ul>"
+          : "<p style=\"color:#666;\">Nenhuma escala registrada.</p>";
+
+        return (
+          "<div style=\"border:1px solid #d4af37;border-radius:10px;padding:14px;margin-bottom:16px;\">" +
+          "<h3 style=\"margin:0 0 4px;\">" + u.name + " (" + u.email + ")</h3>" +
+          "<p style=\"margin:0 0 10px;font-size:13px;color:#333;\">" +
+          "Dias escalados: <strong>" + fin.scheduledDaysCount + "</strong> | " +
+          "Acumulado (concluídos): <strong>" + formatBRL(fin.earned) + "</strong> | " +
+          "Já pago: <strong>" + formatBRL(fin.paid) + "</strong> | " +
+          "Total a receber: <strong>" + formatBRL(fin.balanceDue) + "</strong>" +
+          "</p>" +
+          shiftsList +
+          "</div>"
+        );
+      }).join("");
+
+      const docHtml = [
+        "<!DOCTYPE html>",
+        "<html lang=\"pt-BR\">",
+        "<head>",
+        "<meta charset=\"UTF-8\" />",
+        "<title>Fechamento de Diárias — " + ten.companyName + "</title>",
+        "<style>",
+        "body { font-family: system-ui, -apple-system, sans-serif; padding: 28px; color: #111; }",
+        ".header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; border-bottom: 2px solid #d4af37; padding-bottom: 14px; }",
+        "h1 { margin: 0 0 2px; font-size: 20px; }",
+        ".meta { color: #555; font-size: 12px; }",
+        "ul { margin: 6px 0 0 18px; font-size: 12px; line-height: 1.5; }",
+        ".footer-sig { margin-top: 28px; padding-top: 12px; border-top: 1px solid #d4af37; display: flex; justify-content: space-between; font-size: 12px; color: #333; }",
+        "@media print { .no-print { display: none; } }",
+        "</style>",
+        "</head>",
+        "<body>",
+        "<div class=\"no-print\" style=\"margin-bottom:16px;\">",
+        "<button onclick=\"window.print()\" style=\"padding:8px 14px;background:#111;color:#ebd073;border:1px solid #d4af37;border-radius:6px;cursor:pointer;font-weight:700;\">Salvar / Imprimir como PDF</button>",
+        "</div>",
+        "<div class=\"header\">",
+        "<div>" + logoSvg + "</div>",
+        "<div>",
+        "<h1>Fechamento de Diárias — " + ten.companyName + "</h1>",
+        "<div class=\"meta\">Responsável: " + ten.managerName + " • Emitido em " + new Date().toLocaleString("pt-BR") + " • Tecnologia: " + PLATFORM_OWNER + "</div>",
+        "</div>",
+        "</div>",
+        (rowsHtml || "<p>Sem dados de agentes para o fechamento.</p>"),
+        "<div class=\"footer-sig\">",
+        "<div><strong>" + ten.companyName + "</strong><br/>Gestão Independente</div>",
+        "<div style=\"text-align:right;border-top:1px solid #111;padding-top:4px;min-width:220px;\">",
+        "<strong>" + PLATFORM_OWNER + "</strong><br/>Assinatura Digital do Sistema",
+        "</div>",
+        "</div>",
+        "</body>",
+        "</html>"
+      ].join("\n");
+
+      win.document.write(docHtml);
+      win.document.close();
+    }
+
+    function renderServiceCard(ten, srv, showAgentName = true) {
+      const agent = ten.agents.find(u => u.id === srv.agentId);
+      const departureAllowed = canConfirmDeparture(srv);
+      const statusLabels = {
+        scheduled: "Agendado",
+        in_progress: "Em andamento",
+        completed: "Concluído",
+        canceled: "Cancelado"
+      };
+
+      const photosHtml = srv.photos.length
+        ? "<div class=\"photo-strip\">" + srv.photos.map(p => (
+            "<div class=\"photo-item\"><img src=\"" + p.dataUrl + "\" alt=\"Evidência\" /><span>" + p.timestamp + "</span></div>"
+          )).join("") + "</div>"
+        : "";
+
+      const departureBtn = srv.status === "in_progress"
+        ? "<button class=\"btn btn-sm\" " + (!departureAllowed ? "disabled title=\"Disponível após o horário previsto de término\" " : "") + "onclick=\"confirmDeparture('" + srv.id + "')\">Confirmar saída</button>"
+        : "";
+
+      return (
+        "<div class=\"card\">" +
+        "<div class=\"card-top\">" +
+        "<div><strong style=\"font-size:15px;\">" + srv.location + "</strong><div style=\"font-size:13px;color:var(--muted);\">" + srv.title + "</div></div>" +
+        "<div style=\"display:flex;gap:6px;align-items:center;flex-wrap:wrap;\"><span class=\"badge badge-money\">Diária: " + formatBRL(srv.dailyRate) + "</span><span class=\"badge\">" + statusLabels[srv.status] + "</span></div>" +
+        "</div>" +
+        "<div style=\"font-size:13px;color:var(--muted);\">Data: <strong style=\"color:var(--text);\">" + formatDateBR(srv.date) + "</strong> • Horário: <strong style=\"color:var(--text);\">" + srv.startTime + " às " + srv.endTime + "</strong>" +
+        (showAgentName ? " • Agente: <strong style=\"color:var(--gold-bright);\">" + (agent ? agent.name : "—") + "</strong>" : "") +
+        "</div>" +
+        (srv.arrivedAt ? "<div style=\"font-size:12px;color:var(--gold-bright);margin-top:4px;\">Chegada: " + new Date(srv.arrivedAt).toLocaleTimeString("pt-BR") + "</div>" : "") +
+        (srv.departedAt ? "<div style=\"font-size:12px;color:var(--muted);margin-top:2px;\">Saída: " + new Date(srv.departedAt).toLocaleTimeString("pt-BR") + " • Diária acumulada</div>" : "") +
+        "<div class=\"actions no-print\">" +
+        (srv.status === "scheduled" ? "<button class=\"btn btn-sm\" onclick=\"confirmArrival('" + srv.id + "')\">Confirmar chegada</button>" : "") +
+        departureBtn +
+        "<label class=\"btn btn-secondary btn-sm\" style=\"cursor:pointer;\">+ Foto<input type=\"file\" accept=\"image/*\" capture=\"environment\" hidden onchange=\"handlePhotoUpload(event, '" + srv.id + "')\" /></label>" +
+        "</div>" +
+        photosHtml +
+        "</div>"
+      );
+    }
+
+    function render() {
+      const mode = state.session.mode;
+      const topBrandTitle = document.getElementById("top-brand-title");
+      const banner = document.getElementById("session-banner");
+      const topActions = document.getElementById("topbar-actions");
+      const nav = document.getElementById("bottom-nav");
+      const app = document.getElementById("app");
+      const sbLabel = isSupabaseConnected() ? "☁️ Supabase Ligado" : "☁️ Ligar Supabase";
+      const sbBtnHtml = "<button class=\"btn btn-secondary btn-sm no-print\" onclick=\"openSupabaseConfigModal()\">" + sbLabel + "</button>";
+
+      if (mode === "logged_out") {
+        topBrandTitle.textContent = PLATFORM_OWNER;
+        banner.textContent = "Portal de Autenticação • Ambientes Independentes";
+        topActions.innerHTML = sbBtnHtml + "<span class=\"sync-dot\">Acesso Segregado</span>";
+        nav.style.display = "none";
+
+        if (!document.getElementById("login-role")) {
+          app.innerHTML = (
+            "<div class=\"login-box\">" +
+            "<div class=\"eyebrow\">Acesso ao Sistema</div>" +
+            "<h2 style=\"font-size:22px;margin-bottom:6px;\">Entrar no Ambiente</h2>" +
+            "<p class=\"subtitle\" style=\"margin-bottom:16px;\">Informe seu e-mail e chave/código de acesso para entrar no seu ambiente.</p>" +
+            "<form onsubmit=\"handlePortalLogin(event)\">" +
+            "<div class=\"field\"><label>Tipo de Acesso</label><select id=\"login-role\">" +
+            "<option value=\"manager\">Gestor (Empresa Contratante)</option>" +
+            "<option value=\"agent\">Agente Operacional</option>" +
+            "<option value=\"master\">ADM Master do Sistema</option>" +
+            "</select></div>" +
+            "<div class=\"field\"><label>E-mail cadastrado</label><input type=\"email\" id=\"login-email\" required placeholder=\"seu@email.com.br\" /></div>" +
+            "<div class=\"field\"><label>Chave de Acesso / Código</label><input type=\"text\" id=\"login-secret\" required placeholder=\"Ex.: MC-XXXXXX ou AG-XXXX\" /></div>" +
+            "<button type=\"submit\" class=\"btn\" style=\"width:100%;\">Acessar Ambiente</button>" +
+            "</form>" +
+            "</div>"
+          );
+        }
+        return;
+      }
+
+      if (mode === "master") {
+        topBrandTitle.textContent = PLATFORM_OWNER;
+        banner.innerHTML = "Sessão: <strong style=\"color:var(--text);\">ADM Master do Sistema</strong> • <span class=\"badge badge-role\">CONTROLE DE LICENÇAS</span>";
+        topActions.innerHTML = sbBtnHtml +
+          "<span class=\"sync-dot\">Licenciamento Ativo</span>" +
+          "<button class=\"btn btn-secondary btn-sm no-print\" onclick=\"logoutToPortal()\">Sair / Trocar Acesso</button>";
+        nav.style.display = "none";
+
+        const activeCount = state.tenants.filter(t => t.status === "active").length;
+        const suspendedCount = state.tenants.filter(t => t.status !== "active").length;
+
+        const tenantsHtml = state.tenants.length
+          ? state.tenants.map(t => (
+              "<div class=\"card\">" +
+              "<div class=\"card-top\">" +
+              "<div><strong style=\"font-size:16px;\">" + t.companyName + "</strong>" +
+              "<div style=\"font-size:13px;color:var(--muted);\">Gestor: <strong style=\"color:var(--text);\">" + t.managerName + "</strong> • " + t.managerEmail +
+              (t.managerPhone ? " • WhatsApp: " + t.managerPhone : "") + "</div></div>" +
+              "<div style=\"display:flex;gap:6px;align-items:center;flex-wrap:wrap;\">" +
+              "<span class=\"badge badge-money\">Chave: " + t.accessKey + "</span>" +
+              "<span class=\"badge " + (t.status === "active" ? "badge-role" : "badge-suspended") + "\">" + (t.status === "active" ? "ATIVA" : "SUSPENSA") + "</span>" +
+              "</div></div>" +
+              "<div style=\"font-size:12px;color:var(--muted);margin-top:6px;\">Ambiente independente • Capacidade contratada: <strong style=\"color:var(--text);\">Grade de até " + MAX_AGENTS_PER_TENANT + " agentes</strong> • Sem vínculo com ADM Master</div>" +
+              "<div class=\"actions no-print\">" +
+              "<button class=\"btn btn-sm\" onclick=\"openWhatsappForTenantLicense(state.tenants.find(function(x){return x.id==='" + t.id + "';}))\">Enviar Acesso via WhatsApp</button>" +
+              "<button class=\"btn btn-secondary btn-sm\" onclick=\"openEditTenantModal('" + t.id + "')\">Editar Licença</button>" +
+              "<button class=\"btn btn-secondary btn-sm\" onclick=\"regenerateTenantKey('" + t.id + "')\">Nova Chave</button>" +
+              "<button class=\"btn btn-secondary btn-sm\" onclick=\"toggleTenantStatus('" + t.id + "')\">" + (t.status === "active" ? "Suspender" : "Reativar") + "</button>" +
+              "<button class=\"btn btn-danger btn-sm\" onclick=\"deleteTenant('" + t.id + "')\">Remover</button>" +
+              "</div></div>"
+            )).join("")
+          : (
+              "<div class=\"empty-box\">" +
+              "<h3>Nenhuma empresa licenciada ainda</h3>" +
+              "<p>Cadastre o primeiro Gestor (Empresa) para gerar sua chave de acesso independente.</p>" +
+              "<button class=\"btn\" onclick=\"openTenantModal()\">+ Cadastrar Novo Gestor</button>" +
+              "</div>"
+            );
+
+        app.innerHTML = (
+          "<div class=\"eyebrow\">Administração Master • Sem Vínculo Operacional</div>" +
+          "<h1>Gestores & Licenças Independentes</h1>" +
+          "<div class=\"subtitle\">Cadastre, ative ou suspenda acessos de Gestores (Empresas). Cada Gestor opera em ambiente 100% isolado, sem vínculo com você ou com outras empresas.</div>" +
+          "<div class=\"actions no-print\" style=\"margin-bottom:16px;\">" +
+          "<button class=\"btn\" onclick=\"openTenantModal()\">+ Cadastrar Novo Gestor (Empresa)</button>" +
+          "<button class=\"btn btn-secondary\" onclick=\"logoutToPortal()\">Tela de Login Público</button>" +
+          "</div>" +
+          "<div class=\"stats-grid\">" +
+          "<div class=\"stat-card\"><div class=\"stat-label\">Empresas Ativas</div><div class=\"stat-value\" style=\"color:var(--gold-bright);\">" + activeCount + "</div><div class=\"stat-sub\">ambientes independentes em operação</div></div>" +
+          "<div class=\"stat-card\"><div class=\"stat-label\">Licenças Suspensas</div><div class=\"stat-value\">" + suspendedCount + "</div><div class=\"stat-sub\">limite padrão: até " + MAX_AGENTS_PER_TENANT + " agentes/empresa</div></div>" +
+          "</div>" +
+          "<div class=\"section-header\"><h2 style=\"font-size:20px;\">Carteiras de Gestores (Empresas)</h2></div>" +
+          tenantsHtml
+        );
+        return;
+      }
+
+      const ten = getActiveTenant();
+      if (!ten || ten.status !== "active") {
+        logoutToPortal();
+        return;
+      }
+
+      topBrandTitle.textContent = ten.companyName;
+      nav.style.display = "grid";
+
+      if (mode === "tenant_agent") {
+        const agent = getActiveAgent();
+        if (!agent) {
+          logoutToPortal();
+          return;
+        }
+
+        banner.innerHTML = "Agente: <strong style=\"color:var(--text);\">" + agent.name + "</strong> • <span class=\"badge badge-role\">" + ten.companyName + "</span>";
+        topActions.innerHTML = sbBtnHtml +
+          "<span class=\"sync-dot\">Escala da Empresa</span>" +
+          "<button class=\"btn btn-secondary btn-sm no-print\" onclick=\"enterTenantManagerSession('" + ten.id + "')\">Voltar ao Gestor</button>" +
+          "<button class=\"btn btn-secondary btn-sm no-print\" onclick=\"logoutToPortal()\">Sair</button>";
+
+        nav.style.gridTemplateColumns = "repeat(2, 1fr)";
+        if (state.activeTab === "team") state.activeTab = "overview";
+        nav.innerHTML = (
+          "<button class=\"nav-btn " + (state.activeTab === "overview" ? "active" : "") + "\" onclick=\"switchTab('overview')\"><span>💼</span><span>Meu Painel</span></button>" +
+          "<button class=\"nav-btn " + (state.activeTab === "schedule" ? "active" : "") + "\" onclick=\"switchTab('schedule')\"><span>📅</span><span>Meus Dias</span></button>"
+        );
+
+        const fin = getAgentFinance(ten, agent.id);
+        const myServices = ten.services
+          .filter(s => s.agentId === agent.id)
+          .sort((a, b) => a.startAt.localeCompare(b.startAt));
+
+        if (state.activeTab === "overview") {
+          const srvCards = myServices.length
+            ? myServices.map(s => renderServiceCard(ten, s, false)).join("")
+            : "<div class=\"empty-box\"><h3>Nenhuma escala atribuída ainda</h3><p>Quando o gestor da " + ten.companyName + " lotar você em um posto, ele aparecerá aqui.</p></div>";
+
+          app.innerHTML = (
+            "<div class=\"eyebrow\">" + ten.companyName + " • Painel do Agente</div>" +
+            "<h1>Olá, " + agent.name + ".</h1>" +
+            "<div class=\"subtitle\">Acompanhe seus dias escalados, diárias e total a receber.</div>" +
+            "<div class=\"stats-grid\">" +
+            "<div class=\"stat-card\"><div class=\"stat-label\">Total a receber</div><div class=\"stat-value\" style=\"color:var(--gold-bright);\">" + formatBRL(fin.balanceDue) + "</div><div class=\"stat-sub\">Pago: " + formatBRL(fin.paid) + " • Acumulado: " + formatBRL(fin.earned) + "</div></div>" +
+            "<div class=\"stat-card\"><div class=\"stat-label\">Dias escalados</div><div class=\"stat-value\">" + fin.scheduledDaysCount + "</div><div class=\"stat-sub\">" + fin.totalShifts + " posto(s) • Previsto em aberto: " + formatBRL(fin.scheduledValue) + "</div></div>" +
+            "</div>" +
+            "<div class=\"section-header\"><h2 style=\"font-size:20px;\">Minhas diárias e postos</h2><button class=\"btn btn-secondary btn-sm no-print\" onclick=\"exportClosingPDF('" + agent.id + "')\">Exportar meu PDF</button></div>" +
+            srvCards
+          );
+        } else {
+          const groupedByDate = myServices.reduce((acc, s) => {
+            acc[s.date] = acc[s.date] || [];
+            acc[s.date].push(s);
+            return acc;
+          }, {});
+
+          const groupedHtml = Object.keys(groupedByDate).length
+            ? Object.entries(groupedByDate).map(([date, list]) => {
+                const dayTotal = list.reduce((sum, item) => sum + Number(item.dailyRate || 0), 0);
+                return (
+                  "<div class=\"section-header\"><strong>" + formatDateBR(date) + " (" + list.length + " posto" + (list.length > 1 ? "s" : "") + ")</strong><span class=\"badge badge-money\">Total do dia: " + formatBRL(dayTotal) + "</span></div>" +
+                  list.map(s => renderServiceCard(ten, s, false)).join("")
+                );
+              }).join("")
+            : "<div class=\"empty-box\"><h3>Sem dias escalados</h3><p>Você ainda não possui dias programados na agenda.</p></div>";
+
+          app.innerHTML = (
+            "<div class=\"eyebrow\">" + ten.companyName + " • Escala Pessoal</div>" +
+            "<h1>Meus Dias Escalados</h1>" +
+            "<div class=\"subtitle\">Detalhamento por data, horário, posto e valor de diária.</div>" +
+            groupedHtml
+          );
+        }
+        return;
+      }
+
+      banner.innerHTML = "Gestor: <strong style=\"color:var(--text);\">" + ten.managerName + "</strong> • <span class=\"badge badge-role\">AMBIENTE EXCLUSIVO</span>";
+      topActions.innerHTML = sbBtnHtml +
+        "<span class=\"sync-dot\">Grade " + ten.agents.length + "/" + MAX_AGENTS_PER_TENANT + "</span>" +
+        "<button class=\"btn btn-secondary btn-sm no-print\" onclick=\"logoutToPortal()\">Sair</button>";
+
+      nav.style.gridTemplateColumns = "repeat(3, 1fr)";
+      nav.innerHTML = (
+        "<button class=\"nav-btn " + (state.activeTab === "overview" ? "active" : "") + "\" onclick=\"switchTab('overview')\"><span>📊</span><span>Visão do Dia</span></button>" +
+        "<button class=\"nav-btn " + (state.activeTab === "schedule" ? "active" : "") + "\" onclick=\"switchTab('schedule')\"><span>📅</span><span>Postos & Escala</span></button>" +
+        "<button class=\"nav-btn " + (state.activeTab === "team" ? "active" : "") + "\" onclick=\"switchTab('team')\"><span>👥</span><span>Minha Equipe</span></button>"
+      );
+
+      const todayServices = ten.services.filter(s => s.date === todayISO);
+      const totalBalanceDueAll = ten.agents.reduce((sum, u) => sum + getAgentFinance(ten, u.id).balanceDue, 0);
+      const totalEarnedAll = ten.agents.reduce((sum, u) => sum + getAgentFinance(ten, u.id).earned, 0);
+
+      if (state.activeTab === "overview") {
+        const counts = {
+          scheduled: todayServices.filter(s => s.status === "scheduled").length,
+          in_progress: todayServices.filter(s => s.status === "in_progress").length,
+          completed: todayServices.filter(s => s.status === "completed").length
+        };
+
+        const todayCards = todayServices.length
+          ? todayServices.map(s => renderServiceCard(ten, s, true)).join("")
+          : "<div class=\"empty-box\"><h3>Nenhum posto lotado para hoje</h3><p>Lotar um posto define o agente da sua equipe, local, horário e valor da diária.</p><button class=\"btn\" onclick=\"openServiceModal(todayISO)\">+ Lotar posto</button></div>";
+
+        app.innerHTML = (
+          "<div class=\"eyebrow\">" + ten.companyName + " • Painel de Gestão</div>" +
+          "<h1>Planejamento & Operação</h1>" +
+          "<div class=\"subtitle\">Gestor: " + ten.managerName + " • Grade de agentes: <strong style=\"color:var(--gold-bright);\">" + ten.agents.length + "/" + MAX_AGENTS_PER_TENANT + "</strong> • " + new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + "</div>" +
+          "<div class=\"actions no-print\" style=\"margin-bottom:16px;\"><button class=\"btn\" onclick=\"openServiceModal(todayISO)\">+ Lotar posto</button><button class=\"btn btn-secondary\" onclick=\"exportClosingPDF(null)\">Fechamento Geral (PDF)</button></div>" +
+          "<div class=\"stats-grid\">" +
+          "<div class=\"stat-card\"><div class=\"stat-label\">Grade de agentes</div><div class=\"stat-value\">" + ten.agents.length + "/" + MAX_AGENTS_PER_TENANT + "</div><div class=\"stat-sub\">agentes exclusivos da empresa</div></div>" +
+          "<div class=\"stat-card\"><div class=\"stat-label\">Em andamento hoje</div><div class=\"stat-value\">" + counts.in_progress + "</div><div class=\"stat-sub\">" + counts.scheduled + " agendado(s) • " + counts.completed + " concluído(s)</div></div>" +
+          "<div class=\"stat-card\"><div class=\"stat-label\">Concluídos hoje</div><div class=\"stat-value\">" + counts.completed + "</div><div class=\"stat-sub\">diárias acumuladas</div></div>" +
+          "<div class=\"stat-card\"><div class=\"stat-label\">Total a pagar</div><div class=\"stat-value\" style=\"color:var(--gold-bright);\">" + formatBRL(totalBalanceDueAll) + "</div><div class=\"stat-sub\">Acumulado: " + formatBRL(totalEarnedAll) + "</div></div>" +
+          "</div>" +
+          "<div class=\"section-header\"><h2 style=\"font-size:20px;\">Postos e lotações de hoje</h2><button class=\"btn btn-secondary btn-sm no-print\" onclick=\"switchTab('schedule')\">Ver todos os postos →</button></div>" +
+          todayCards
+        );
+      } else if (state.activeTab === "schedule") {
+        const filtered = state.selectedDate
+          ? ten.services.filter(s => s.date === state.selectedDate)
+          : ten.services;
+
+        const rows = filtered.length
+          ? filtered.map(s => {
+              const ag = ten.agents.find(u => u.id === s.agentId);
+              return (
+                "<tr>" +
+                "<td><strong>" + s.location + "</strong><br/><span style=\"color:var(--muted);font-size:12px;\">" + s.title + "</span></td>" +
+                "<td style=\"color:var(--gold-bright);\">" + (ag ? ag.name : "—") + "</td>" +
+                "<td>" + formatDateBR(s.date) + "</td>" +
+                "<td>" + s.startTime + " às " + s.endTime + "</td>" +
+                "<td><strong>" + formatBRL(s.dailyRate) + "</strong></td>" +
+                "<td><span class=\"badge\">" + s.status + "</span></td>" +
+                "</tr>"
+              );
+            }).join("")
+          : "<tr><td colspan=\"6\" style=\"text-align:center;color:var(--muted);padding:24px;\">Nenhum posto encontrado para o filtro selecionado.</td></tr>";
+
+        app.innerHTML = (
+          "<div class=\"eyebrow\">" + ten.companyName + " • Escalas</div>" +
+          "<h1>Postos, Lotação & Horários</h1>" +
+          "<div class=\"subtitle\">Controle exclusivo dos postos e horários da sua empresa.</div>" +
+          "<div class=\"actions no-print\" style=\"margin-bottom:16px;\">" +
+          "<input type=\"date\" class=\"inline-input\" value=\"" + state.selectedDate + "\" onchange=\"state.selectedDate = this.value; saveState();\" />" +
+          "<button class=\"btn btn-secondary btn-sm\" onclick=\"state.selectedDate = ''; saveState();\">Mostrar todos os dias</button>" +
+          "<button class=\"btn btn-sm\" onclick=\"openServiceModal(state.selectedDate || todayISO)\">+ Lotar posto</button>" +
+          "<button class=\"btn btn-secondary btn-sm\" onclick=\"exportClosingPDF(null)\">Fechamento em PDF</button>" +
+          "</div>" +
+          "<div class=\"table-wrap\"><table><thead><tr><th>Posto / Local</th><th>Agente Lotado</th><th>Data</th><th>Início – Término</th><th>Diária</th><th>Status</th></tr></thead><tbody>" + rows + "</tbody></table></div>" +
+          filtered.map(s => renderServiceCard(ten, s, true)).join("")
+        );
+      } else if (state.activeTab === "team") {
+        const atCap = ten.agents.length >= MAX_AGENTS_PER_TENANT;
+        const agentsHtml = ten.agents.length
+          ? ten.agents.map(u => {
+              const fin = getAgentFinance(ten, u.id);
+              return (
+                "<div class=\"card\">" +
+                "<div class=\"card-top\"><div><strong>" + u.name + "</strong> <span class=\"badge badge-role\">Cód: " + u.accessCode + "</span>" +
+                "<div style=\"font-size:13px;color:var(--muted);\">" + u.email + (u.phone ? " • WhatsApp: " + u.phone : "") + " • " + fin.scheduledDaysCount + " dia(s) escalado(s)</div></div></div>" +
+                "<div class=\"account-finance\">" +
+                "<div><span style=\"color:var(--muted);\">Acumulado</span><strong>" + formatBRL(fin.earned) + "</strong></div>" +
+                "<div><span style=\"color:var(--muted);\">Já pago</span><strong>" + formatBRL(fin.paid) + "</strong></div>" +
+                "<div><span style=\"color:var(--muted);\">Total a receber</span><strong style=\"color:var(--gold-bright);\">" + formatBRL(fin.balanceDue) + "</strong></div>" +
+                "</div>" +
+                "<div class=\"actions no-print\">" +
+                "<button class=\"btn btn-sm\" " + (fin.balanceDue <= 0 ? "disabled " : "") + "onclick=\"openPayModal('" + u.id + "')\">Registrar pagamento</button>" +
+                "<button class=\"btn btn-secondary btn-sm\" onclick=\"openEditAgentModal('" + u.id + "')\">Editar conta</button>" +
+                "<button class=\"btn btn-secondary btn-sm\" onclick=\"openWhatsappForwardModal(null, '" + u.id + "')\">Convite / WhatsApp</button>" +
+                "<button class=\"btn btn-secondary btn-sm\" onclick=\"enterTenantAgentSession('" + ten.id + "', '" + u.id + "')\">Ver Painel Agente</button>" +
+                "<button class=\"btn btn-secondary btn-sm\" onclick=\"exportClosingPDF('" + u.id + "')\">PDF (" + u.name.split(" ")[0] + ")</button>" +
+                "<button class=\"btn btn-danger btn-sm\" onclick=\"removeTenantAgent('" + u.id + "')\">Remover</button>" +
+                "</div></div>"
+              );
+            }).join("")
+          : (
+              "<div class=\"empty-box\">" +
+              "<h3>Nenhum agente cadastrado na sua grade</h3>" +
+              "<p>Adicione até " + MAX_AGENTS_PER_TENANT + " contas de agentes para começar a escalar.</p>" +
+              "<button class=\"btn\" onclick=\"addTenantAgent()\">+ Adicionar agente (0/" + MAX_AGENTS_PER_TENANT + ")</button>" +
+              "</div>"
+            );
+
+        const payoutsHtml = ten.payouts.length
+          ? "<div class=\"section-header\"><h2 style=\"font-size:18px;\">Histórico de pagamentos</h2></div>" +
+            ten.payouts.slice().reverse().map(p => {
+              const ag = ten.agents.find(u => u.id === p.agentId);
+              return (
+                "<div class=\"card\" style=\"padding:10px 14px;\">" +
+                "<div class=\"card-top\" style=\"margin:0;\"><span><strong>" + (ag ? ag.name : "Agente") + "</strong> • " + new Date(p.paidAt).toLocaleString("pt-BR") + "</span><strong style=\"color:var(--gold-bright);\">" + formatBRL(p.amount) + "</strong></div>" +
+                (p.note ? "<div style=\"font-size:12px;color:var(--muted);margin-top:4px;\">" + p.note + "</div>" : "") +
+                "</div>"
+              );
+            }).join("")
+          : "";
+
+        app.innerHTML = (
+          "<div class=\"eyebrow\">" + ten.companyName + " • Grade de até " + MAX_AGENTS_PER_TENANT + " agentes</div>" +
+          "<h1>Minha Equipe (" + ten.agents.length + "/" + MAX_AGENTS_PER_TENANT + ") & Caixa</h1>" +
+          "<div class=\"subtitle\">Adicione, edite ou remova contas de agentes da sua empresa.</div>" +
+          "<div class=\"actions no-print\" style=\"margin-bottom:16px;\">" +
+          "<button class=\"btn\" " + (atCap ? "disabled title=\"Limite de 30 agentes atingido\" " : "") + "onclick=\"addTenantAgent()\">+ Adicionar agente (" + ten.agents.length + "/" + MAX_AGENTS_PER_TENANT + ")</button>" +
+          "<button class=\"btn btn-secondary\" onclick=\"exportClosingPDF(null)\">Gerar Fechamento Geral (PDF)</button>" +
+          "</div>" +
+          agentsHtml +
+          payoutsHtml
+        );
+      }
+    }
+
+    injectLogos();
+    function safePeriodicRender() {
+      const active = document.activeElement;
+      const isEditingField = active && ["INPUT", "SELECT", "TEXTAREA"].includes(active.tagName);
+      const hasOpenModal = Boolean(document.querySelector(".modal-backdrop.open"));
+      if (isEditingField || hasOpenModal) return;
+      render();
+    }
+
+    if (isSupabaseConnected()) {
+      syncFromSupabase().then(() => safePeriodicRender());
+    }
+    setInterval(safePeriodicRender, 15000);
+    render();
+  </script>
+</body>
+</html>
