@@ -1,9 +1,569 @@
-<script>
-    
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EscalaManager • M.Costa Soluções Tecnológicas LTDA.</title>
+  <style>
+    :root {
+      --bg: #08080a;
+      --surface: #111215;
+      --surface-soft: #17191e;
+      --surface-hover: #1e2128;
+      --text: #f7f6f2;
+      --muted: #a7a49b;
+      --gold: #d4af37;
+      --gold-bright: #ebd073;
+      --gold-dim: rgba(212, 175, 55, 0.14);
+      --border: rgba(212, 175, 55, 0.22);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --nav-bg: #0c0d10;
+      --danger: #fca5a5;
+      --danger-border: rgba(239, 68, 68, 0.45);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: radial-gradient(circle at top, #15140f 0%, var(--bg) 52%);
+      color: var(--text);
+      padding-bottom: 120px;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      background: rgba(17, 18, 21, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .brand-block { display: flex; align-items: center; gap: 11px; }
+    .brand-name { font-weight: 700; color: var(--gold-bright); font-size: 13px; letter-spacing: 0.02em; }
+    .brand-sub { font-size: 11px; color: var(--muted); }
+
+    .sync-dot {
+      color: var(--gold-bright);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--gold-dim);
+      border: 1px solid var(--border);
+    }
+    .sync-dot::before { content: "•"; font-size: 16px; line-height: 1; color: var(--gold); }
+
+    .container { max-width: 800px; margin: 0 auto; padding: 22px 16px; }
+    .eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    h1 { font-size: 28px; line-height: 1.15; margin-bottom: 6px; color: var(--text); font-weight: 700; }
+    .subtitle { color: var(--muted); font-size: 14px; margin-bottom: 18px; }
+
+    .btn {
+      background: linear-gradient(135deg, var(--gold-bright) 0%, var(--gold) 100%);
+      color: #09090b;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: filter 0.15s ease, transform 0.1s ease;
+    }
+    .btn:hover { filter: brightness(1.06); }
+    .btn:active { transform: translateY(1px); }
+    .btn-sm { padding: 7px 12px; font-size: 12px; }
+    .btn-secondary {
+      background: var(--surface-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-weight: 600;
+    }
+    .btn-secondary:hover { background: var(--surface-hover); border-color: var(--gold); }
+    .btn-danger {
+      background: var(--surface-soft);
+      color: var(--danger);
+      border: 1px solid var(--danger-border);
+      font-weight: 600;
+    }
+    .btn:disabled { opacity: 0.35; cursor: not-allowed; filter: none; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin: 18px 0 24px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 2px solid var(--gold);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .stat-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 8px; }
+    .stat-value { font-size: 26px; font-weight: 700; margin-bottom: 4px; color: var(--text); }
+    .stat-sub { font-size: 12px; color: var(--muted); }
+
+    .section-header { display: flex; justify-content: space-between; align-items: center; margin: 20px 0 12px; gap: 12px; flex-wrap: wrap; }
+    .empty-box {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      padding: 32px 20px;
+      text-align: center;
+    }
+    .empty-box h3 { font-size: 18px; margin-bottom: 6px; color: var(--text); }
+    .empty-box p { color: var(--muted); font-size: 14px; margin-bottom: 16px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 15px;
+      margin-bottom: 12px;
+      transition: border-color 0.15s ease;
+    }
+    .card:hover { border-color: var(--border); }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--text);
+      border: 1px solid var(--border-subtle);
+    }
+    .badge-money, .badge-role {
+      background: var(--gold-dim);
+      color: var(--gold-bright);
+      border-color: var(--border);
+    }
+    .badge-suspended {
+      background: rgba(239, 68, 68, 0.14);
+      color: var(--danger);
+      border-color: var(--danger-border);
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow-x: auto;
+      margin-bottom: 16px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid var(--border-subtle); white-space: nowrap; }
+    th {
+      background: var(--surface-soft);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--gold);
+    }
+    tr:last-child td { border-bottom: none; }
+
+    .account-finance {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 11px;
+      margin-top: 12px;
+      font-size: 12px;
+    }
+    .account-finance strong { display: block; font-size: 15px; margin-top: 3px; color: var(--text); }
+
+    select, input, textarea {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 14px;
+      color: var(--text);
+      width: 100%;
+    }
+    select:focus, input:focus, textarea:focus { outline: none; border-color: var(--gold-bright); }
+    .inline-select, .inline-input { width: auto; padding: 7px 10px; font-size: 12px; }
+
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .field label { font-size: 12px; font-weight: 600; color: var(--gold-bright); }
+
+    .photo-strip { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .photo-item { width: 96px; font-size: 10px; color: var(--muted); }
+    .photo-item img { width: 96px; height: 68px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border); }
+
+    .login-box {
+      max-width: 440px;
+      margin: 32px auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--gold);
+      border-radius: 16px;
+      padding: 24px;
+    }
+
+    .signature-footer {
+      max-width: 800px;
+      margin: 24px auto 12px;
+      padding: 15px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .sig-line {
+      border-top: 1px solid var(--gold);
+      padding-top: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      min-width: 240px;
+    }
+    .sig-line strong { color: var(--gold-bright); display: block; font-size: 13px; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 20;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      width: 100%;
+      max-width: 450px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: var(--nav-bg);
+      border-top: 1px solid var(--border);
+      display: grid;
+      padding: 8px 0; z-index: 10;
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      font-size: 12px; padding: 6px; cursor: pointer;
+    }
+    .nav-btn.active {
+      color: var(--gold-bright);
+      background: var(--gold-dim);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin: 0 8px;
+      font-weight: 700;
+    }
+
+    @media print {
+      .topbar, .bottom-nav, .no-print, .modal-backdrop { display: none !important; }
+      body { background: #fff; color: #111; padding-bottom: 0; }
+      .container, .signature-footer { max-width: 100%; padding: 0; margin-top: 16px; }
+      .card, .stat-card, .table-wrap, .signature-footer { background: #fff; color: #111; border-color: #ccc; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <template id="logo-svg-template">
+    <svg width="36" height="36" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo M.Costa Soluções Tecnológicas LTDA.">
+      <rect x="2" y="2" width="44" height="44" rx="11" fill="#0b0c0e" stroke="#d4af37" stroke-width="2"/>
+      <path d="M11 32V16L18.5 25L26 16V32" stroke="#f7f6f2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M37 18.5C35.5 16.8 33.4 16 31.2 16C27.3 16 24.5 19.3 24.5 24C24.5 28.7 27.3 32 31.2 32C33.5 32 35.6 31.1 37 29.3" stroke="#ebd073" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="37.5" cy="24" r="2.3" fill="#d4af37"/>
+    </svg>
+  </template>
+
+  <div class="topbar">
+    <div class="brand-block">
+      <span id="top-logo"></span>
+      <div>
+        <div class="brand-name" id="top-brand-title">M.Costa Soluções Tecnológicas LTDA.</div>
+        <div class="brand-sub" id="session-banner"></div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;" id="topbar-actions"></div>
+  </div>
+
+  <main class="container" id="app"></main>
+
+  <footer class="signature-footer" id="signature-box">
+    <div class="brand-block">
+      <span id="footer-logo"></span>
+      <div>
+        <div class="brand-name">M.Costa Soluções Tecnológicas LTDA.</div>
+        <div class="brand-sub" id="footer-sub">Tecnologia Licenciada • Ambientes Independentes</div>
+      </div>
+    </div>
+    <div class="sig-line">
+      <strong>M.Costa Soluções Tecnológicas LTDA.</strong>
+      <span>Assinatura Digital do Sistema</span>
+    </div>
+  </footer>
+
+  <!-- Modal ADM Master: Nova Licença de Gestor (Empresa) -->
+  <div class="modal-backdrop" id="tenant-modal">
+    <div class="modal">
+      <div class="eyebrow">ADM Master • Emissão de Licença</div>
+      <h3 style="margin-bottom:6px;color:var(--gold-bright);">Cadastrar Gestor (Empresa Independente)</h3>
+      <div class="subtitle" style="margin-bottom:14px;">O gestor receberá acesso exclusivo e totalmente desvinculado de outras empresas e do ADM Master, com grade de até 30 agentes.</div>
+      <form id="tenant-form">
+        <div class="field">
+          <label>Nome da Empresa / Gestor Contratante</label>
+          <input type="text" id="ten-company" required placeholder="Ex.: Alpha Segurança & Eventos LTDA" />
+        </div>
+        <div class="field">
+          <label>Nome do Responsável (Gestor)</label>
+          <input type="text" id="ten-manager-name" required placeholder="Ex.: Carlos Mendes" />
+        </div>
+        <div class="field">
+          <label>E-mail de acesso do Gestor</label>
+          <input type="email" id="ten-email" required placeholder="Ex.: gestor@alphaseguranca.com.br" />
+        </div>
+        <div class="field">
+          <label>WhatsApp do Gestor (para envio da chave de acesso)</label>
+          <input type="tel" id="ten-phone" placeholder="Ex.: 67999998888" />
+        </div>
+        <div class="actions" style="justify-content:flex-end;">
+          <button type="button" class="btn btn-secondary" onclick="closeTenantModal()">Cancelar</button>
+          <button type="submit" class="btn">Gerar Licença Independente</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal ADM Master: Editar Licença de Gestor -->
+  <div class="modal-backdrop" id="edit-tenant-modal">
+    <div class="modal">
+      <div class="eyebrow">ADM Master • Manutenção de Licença</div>
+      <h3 style="margin-bottom:14px;color:var(--gold-bright);">Editar Dados da Licença</h3>
+      <form id="edit-tenant-form">
+        <input type="hidden" id="edit-ten-id" />
+        <div class="field">
+          <label>Empresa / Contratante</label>
+          <input type="text" id="edit-ten-company" required />
+        </div>
+        <div class="field">
+          <label>Nome do Gestor</label>
+          <input type="text" id="edit-ten-manager-name" required />
+        </div>
+        <div class="field">
+          <label>E-mail de acesso</label>
+          <input type="email" id="edit-ten-email" required />
+        </div>
+        <div class="field">
+          <label>WhatsApp</label>
+          <input type="tel" id="edit-ten-phone" />
+        </div>
+        <div class="actions" style="justify-content:flex-end;">
+          <button type="button" class="btn btn-secondary" onclick="closeEditTenantModal()">Cancelar</button>
+          <button type="submit" class="btn">Salvar Licença</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal de Encaminhamento / Notificação via WhatsApp (Escala ou Convite) -->
+  <div class="modal-backdrop" id="whatsapp-modal">
+    <div class="modal">
+      <div class="eyebrow" id="wa-eyebrow">Encaminhamento operacional</div>
+      <h3 style="margin-bottom:6px;color:var(--gold-bright);" id="wa-modal-title">Notificar via WhatsApp</h3>
+      <div class="subtitle" id="wa-modal-subtitle" style="margin-bottom:14px;"></div>
+
+      <div class="field" id="wa-recipient-wrap">
+        <label>Selecionar destinatário</label>
+        <select id="wa-agent-select" onchange="onWaAgentChange()"></select>
+      </div>
+
+      <div class="field">
+        <label>Telefone / WhatsApp (com DDD)</label>
+        <input type="tel" id="wa-phone-input" placeholder="Ex.: 67999998888" oninput="updateWaPreview()" />
+      </div>
+
+      <div class="field">
+        <label>Link de acesso direto</label>
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="wa-invite-link" readonly />
+          <button type="button" class="btn btn-secondary btn-sm" onclick="copyInviteLink()">Copiar</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Mensagem formatada para encaminhamento</label>
+        <textarea id="wa-message-preview" rows="7" oninput="updateWaLinkOnly()"></textarea>
+      </div>
+
+      <div class="actions" style="justify-content:space-between;align-items:center;">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeWhatsappModal()">Fechar</button>
+        <a id="wa-send-anchor" href="#" target="_blank" rel="noopener noreferrer" class="btn">
+          Abrir WhatsApp e enviar
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal do Gestor: Editar Conta de Agente da Própria Empresa -->
+  <div class="modal-backdrop" id="edit-agent-modal">
+    <div class="modal">
+      <div class="eyebrow">Equipe da Empresa</div>
+      <h3 style="margin-bottom:14px;color:var(--gold-bright);">Editar conta do agente</h3>
+      <form id="edit-agent-form">
+        <input type="hidden" id="edit-agent-id" />
+        <div class="field">
+          <label>Nome do agente</label>
+          <input type="text" id="edit-agent-name" required />
+        </div>
+        <div class="field">
+          <label>E-mail de acesso do agente</label>
+          <input type="email" id="edit-agent-email" required />
+        </div>
+        <div class="field">
+          <label>WhatsApp / Telefone (com DDD)</label>
+          <input type="tel" id="edit-agent-phone" placeholder="Ex.: 67999998888" />
+        </div>
+        <div class="actions" style="justify-content:flex-end;">
+          <button type="button" class="btn btn-secondary" onclick="closeEditAgentModal()">Cancelar</button>
+          <button type="submit" class="btn">Salvar alterações</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal do Gestor: Lotar Posto / Nova Escala -->
+  <div class="modal-backdrop" id="service-modal">
+    <div class="modal">
+      <h3 style="margin-bottom:14px;color:var(--gold-bright);">Lotar posto / Novo serviço</h3>
+      <form id="service-form">
+        <div class="field">
+          <label>Posto / Local de atuação</label>
+          <input type="text" id="srv-location" required placeholder="Ex.: Posto Central — Portaria A" />
+        </div>
+        <div class="field">
+          <label>Descrição / Função</label>
+          <input type="text" id="srv-title" required placeholder="Ex.: Controle de acesso e ronda" />
+        </div>
+        <div class="field">
+          <label>Agente da sua equipe</label>
+          <select id="srv-agent" required></select>
+        </div>
+        <div class="field">
+          <label>Data</label>
+          <input type="date" id="srv-date" required />
+        </div>
+        <div class="field">
+          <label>Horário de início</label>
+          <input type="time" id="srv-start" required />
+        </div>
+        <div class="field">
+          <label>Horário de término previsto</label>
+          <input type="time" id="srv-end" required />
+        </div>
+        <div class="field">
+          <label>WhatsApp do agente (opcional)</label>
+          <input type="tel" id="srv-phone" placeholder="Ex.: 67999998888" />
+        </div>
+        <div class="field">
+          <label>Valor da diária (R$)</label>
+          <input type="number" id="srv-rate" step="0.01" min="0" required placeholder="Ex.: 180.00" />
+        </div>
+        <div class="actions" style="justify-content:flex-end;">
+          <button type="button" class="btn btn-secondary" onclick="closeServiceModal()">Cancelar</button>
+          <button type="submit" class="btn">Salvar lotação</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal do Gestor: Registrar Pagamento -->
+  <div class="modal-backdrop" id="pay-modal">
+    <div class="modal">
+      <h3 style="margin-bottom:6px;color:var(--gold-bright);">Registrar pagamento</h3>
+      <div class="subtitle" id="pay-agent-info" style="margin-bottom:14px;"></div>
+      <form id="pay-form">
+        <input type="hidden" id="pay-agent-id" />
+        <div class="field">
+          <label>Valor a pagar (R$)</label>
+          <input type="number" id="pay-amount" step="0.01" min="0.01" required />
+        </div>
+        <div class="field">
+          <label>Observação</label>
+          <input type="text" id="pay-note" placeholder="Ex.: Fechamento semanal via PIX" />
+        </div>
+        <div class="actions" style="justify-content:flex-end;">
+          <button type="button" class="btn btn-secondary" onclick="closePayModal()">Cancelar</button>
+          <button type="submit" class="btn">Confirmar pagamento</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal de Configuração da Ligação Supabase (URL + Chave Pública anon) -->
+  <div class="modal-backdrop" id="supabase-config-modal">
+    <div class="modal">
+      <div class="eyebrow">Base de Dados na Nuvem • Supabase</div>
+      <h3 style="margin-bottom:6px;color:var(--gold-bright);">Configurar Ligação ao Supabase</h3>
+      <div class="subtitle" style="margin-bottom:14px;">Ligue o sistema ao projeto <strong>EscalaManager</strong> usando a chave pública (<code>anon</code> / publishable). Nunca use a chave <code>service_role</code> no navegador.</div>
+      <form id="supabase-config-form">
+        <div class="field">
+          <label>Project URL do Supabase</label>
+          <input type="url" id="sb-url-input" required placeholder="https://liqwvrrliggeefyvbgua.supabase.co" />
+        </div>
+        <div class="field">
+          <label>Chave Pública (anon / publishable key)</label>
+          <input type="text" id="sb-key-input" required placeholder="Cole aqui a chave pública anon do Supabase" />
+        </div>
+        <div class="actions" style="justify-content:space-between;">
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn btn-danger btn-sm" onclick="clearSupabaseConfig()">Desligar Nuvem</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="testSupabaseConnection()">Testar</button>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="closeSupabaseConfigModal()">Cancelar</button>
+            <button type="submit" class="btn btn-sm">Guardar e Sincronizar</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <nav class="bottom-nav no-print" id="bottom-nav"></nav>
+
+  <script>
     // ==================== INTEGRAÇÃO SUPABASE (NUVEM ISOLADA POR EMPRESA) ====================
     const DEFAULT_SUPABASE_URL = "https://liqwvrrliggeefyvbgua.supabase.co";
     const SB_CONFIG_KEY = "mcosta_sb_config_v1";
-
     const DEFAULT_SUPABASE_PUBLISHABLE_KEY = "Sb_publishable_gsAUElYo_XX0HRHZqNno4g_DMvJmc7r";
 
     function getSupabaseConfig() {
@@ -47,7 +607,6 @@
       render();
     });
 
-
     function genUUID() {
       if (typeof crypto !== "undefined" && crypto.randomUUID) return crypto.randomUUID();
       return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => {
@@ -75,7 +634,6 @@
         return null;
       }
     }
-
 
     let sbStatusMessage = "Pronto";
 
@@ -228,9 +786,6 @@
       return code;
     }
 
-    // Arquitetura de dados estritamente segregada:
-    // - masterAdmin: apenas controle de licenças (empresas). Não possui postos, escalas ou agentes próprios.
-    // - tenants: cada empresa/gestor possui seu próprio objeto isolado (agents[], services[], payouts[]) sem vínculo com outros tenants nem com o ADM Master.
     function defaultState() {
       return {
         session: { mode: "logged_out", tenantId: null, agentId: null },
@@ -465,7 +1020,6 @@
       saveState();
     }
 
-    // ==================== FUNÇÕES DO GESTOR (AMBIENTE 100% ISOLADO) ====================
     function addTenantAgent() {
       if (state.session.mode !== "tenant_manager") return;
       const ten = getActiveTenant();
@@ -772,7 +1326,6 @@
       reader.readAsDataURL(file);
     }
 
-    // ==================== WHATSAPP (LICENÇA GESTOR & ESCALA AGENTE) ====================
     let waContext = { type: "agent", service: null, tenant: null };
 
     function getBaseAppUrl() {
@@ -1329,10 +1882,12 @@
       }
     }
 
-injectLogos();
+    injectLogos();
     if (isSupabaseConnected()) {
       syncFromSupabase().then(() => render());
     }
     setInterval(render, 15000);
     render();
   </script>
+</body>
+</html>
