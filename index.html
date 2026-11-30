@@ -1,564 +1,4 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EscalaManager • M.Costa Soluções Tecnológicas LTDA.</title>
-  <style>
-    :root {
-      --bg: #08080a;
-      --surface: #111215;
-      --surface-soft: #17191e;
-      --surface-hover: #1e2128;
-      --text: #f7f6f2;
-      --muted: #a7a49b;
-      --gold: #d4af37;
-      --gold-bright: #ebd073;
-      --gold-dim: rgba(212, 175, 55, 0.14);
-      --border: rgba(212, 175, 55, 0.22);
-      --border-subtle: rgba(255, 255, 255, 0.08);
-      --nav-bg: #0c0d10;
-      --danger: #fca5a5;
-      --danger-border: rgba(239, 68, 68, 0.45);
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body {
-      background: radial-gradient(circle at top, #15140f 0%, var(--bg) 52%);
-      color: var(--text);
-      padding-bottom: 120px;
-      min-height: 100vh;
-    }
-
-    .topbar {
-      background: rgba(17, 18, 21, 0.94);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .brand-block { display: flex; align-items: center; gap: 11px; }
-    .brand-name { font-weight: 700; color: var(--gold-bright); font-size: 13px; letter-spacing: 0.02em; }
-    .brand-sub { font-size: 11px; color: var(--muted); }
-
-    .sync-dot {
-      color: var(--gold-bright);
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      white-space: nowrap;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--gold-dim);
-      border: 1px solid var(--border);
-    }
-    .sync-dot::before { content: "•"; font-size: 16px; line-height: 1; color: var(--gold); }
-
-    .container { max-width: 800px; margin: 0 auto; padding: 22px 16px; }
-    .eyebrow {
-      font-size: 11px;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--gold);
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-    h1 { font-size: 28px; line-height: 1.15; margin-bottom: 6px; color: var(--text); font-weight: 700; }
-    .subtitle { color: var(--muted); font-size: 14px; margin-bottom: 18px; }
-
-    .btn {
-      background: linear-gradient(135deg, var(--gold-bright) 0%, var(--gold) 100%);
-      color: #09090b;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 8px;
-      padding: 10px 16px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      text-decoration: none;
-      transition: filter 0.15s ease, transform 0.1s ease;
-    }
-    .btn:hover { filter: brightness(1.06); }
-    .btn:active { transform: translateY(1px); }
-    .btn-sm { padding: 7px 12px; font-size: 12px; }
-    .btn-secondary {
-      background: var(--surface-soft);
-      color: var(--text);
-      border: 1px solid var(--border);
-      font-weight: 600;
-    }
-    .btn-secondary:hover { background: var(--surface-hover); border-color: var(--gold); }
-    .btn-danger {
-      background: var(--surface-soft);
-      color: var(--danger);
-      border: 1px solid var(--danger-border);
-      font-weight: 600;
-    }
-    .btn:disabled { opacity: 0.35; cursor: not-allowed; filter: none; }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-      margin: 18px 0 24px;
-    }
-
-    .stat-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-top: 2px solid var(--gold);
-      border-radius: 12px;
-      padding: 16px;
-    }
-    .stat-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 8px; }
-    .stat-value { font-size: 26px; font-weight: 700; margin-bottom: 4px; color: var(--text); }
-    .stat-sub { font-size: 12px; color: var(--muted); }
-
-    .section-header { display: flex; justify-content: space-between; align-items: center; margin: 20px 0 12px; gap: 12px; flex-wrap: wrap; }
-    .empty-box {
-      background: var(--surface);
-      border: 1px dashed var(--border);
-      border-radius: 14px;
-      padding: 32px 20px;
-      text-align: center;
-    }
-    .empty-box h3 { font-size: 18px; margin-bottom: 6px; color: var(--text); }
-    .empty-box p { color: var(--muted); font-size: 14px; margin-bottom: 16px; }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: 12px;
-      padding: 15px;
-      margin-bottom: 12px;
-      transition: border-color 0.15s ease;
-    }
-    .card:hover { border-color: var(--border); }
-    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
-    .badge {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: var(--surface-soft);
-      color: var(--text);
-      border: 1px solid var(--border-subtle);
-    }
-    .badge-money, .badge-role {
-      background: var(--gold-dim);
-      color: var(--gold-bright);
-      border-color: var(--border);
-    }
-    .badge-suspended {
-      background: rgba(239, 68, 68, 0.14);
-      color: var(--danger);
-      border-color: var(--danger-border);
-    }
-    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-
-    .table-wrap {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      overflow-x: auto;
-      margin-bottom: 16px;
-    }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid var(--border-subtle); white-space: nowrap; }
-    th {
-      background: var(--surface-soft);
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--gold);
-    }
-    tr:last-child td { border-bottom: none; }
-
-    .account-finance {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      background: var(--surface-soft);
-      border: 1px solid var(--border-subtle);
-      border-radius: 10px;
-      padding: 11px;
-      margin-top: 12px;
-      font-size: 12px;
-    }
-    .account-finance strong { display: block; font-size: 15px; margin-top: 3px; color: var(--text); }
-
-    select, input, textarea {
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 9px 11px;
-      font-size: 14px;
-      color: var(--text);
-      width: 100%;
-    }
-    select:focus, input:focus, textarea:focus { outline: none; border-color: var(--gold-bright); }
-    .inline-select, .inline-input { width: auto; padding: 7px 10px; font-size: 12px; }
-
-    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
-    .field label { font-size: 12px; font-weight: 600; color: var(--gold-bright); }
-
-    .photo-strip { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-    .photo-item { width: 96px; font-size: 10px; color: var(--muted); }
-    .photo-item img { width: 96px; height: 68px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border); }
-
-    .login-box {
-      max-width: 440px;
-      margin: 32px auto;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-top: 3px solid var(--gold);
-      border-radius: 16px;
-      padding: 24px;
-    }
-
-    .signature-footer {
-      max-width: 800px;
-      margin: 24px auto 12px;
-      padding: 15px 16px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-    .sig-line {
-      border-top: 1px solid var(--gold);
-      padding-top: 6px;
-      font-size: 12px;
-      color: var(--muted);
-      min-width: 240px;
-    }
-    .sig-line strong { color: var(--gold-bright); display: block; font-size: 13px; }
-
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78);
-      backdrop-filter: blur(4px);
-      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 20;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 20px;
-      width: 100%;
-      max-width: 450px;
-      max-height: 90vh;
-      overflow-y: auto;
-    }
-
-    .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0;
-      background: var(--nav-bg);
-      border-top: 1px solid var(--border);
-      display: grid;
-      padding: 8px 0; z-index: 10;
-    }
-    .nav-btn {
-      background: none; border: none; color: var(--muted);
-      display: flex; flex-direction: column; align-items: center; gap: 4px;
-      font-size: 12px; padding: 6px; cursor: pointer;
-    }
-    .nav-btn.active {
-      color: var(--gold-bright);
-      background: var(--gold-dim);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      margin: 0 8px;
-      font-weight: 700;
-    }
-
-    @media print {
-      .topbar, .bottom-nav, .no-print, .modal-backdrop { display: none !important; }
-      body { background: #fff; color: #111; padding-bottom: 0; }
-      .container, .signature-footer { max-width: 100%; padding: 0; margin-top: 16px; }
-      .card, .stat-card, .table-wrap, .signature-footer { background: #fff; color: #111; border-color: #ccc; break-inside: avoid; }
-    }
-  </style>
-</head>
-<body>
-  <template id="logo-svg-template">
-    <svg width="36" height="36" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo M.Costa Soluções Tecnológicas LTDA.">
-      <rect x="2" y="2" width="44" height="44" rx="11" fill="#0b0c0e" stroke="#d4af37" stroke-width="2"/>
-      <path d="M11 32V16L18.5 25L26 16V32" stroke="#f7f6f2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M37 18.5C35.5 16.8 33.4 16 31.2 16C27.3 16 24.5 19.3 24.5 24C24.5 28.7 27.3 32 31.2 32C33.5 32 35.6 31.1 37 29.3" stroke="#ebd073" stroke-width="2.6" stroke-linecap="round"/>
-      <circle cx="37.5" cy="24" r="2.3" fill="#d4af37"/>
-    </svg>
-  </template>
-
-  <div class="topbar">
-    <div class="brand-block">
-      <span id="top-logo"></span>
-      <div>
-        <div class="brand-name" id="top-brand-title">M.Costa Soluções Tecnológicas LTDA.</div>
-        <div class="brand-sub" id="session-banner"></div>
-      </div>
-    </div>
-    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;" id="topbar-actions"></div>
-  </div>
-
-  <main class="container" id="app"></main>
-
-  <footer class="signature-footer" id="signature-box">
-    <div class="brand-block">
-      <span id="footer-logo"></span>
-      <div>
-        <div class="brand-name">M.Costa Soluções Tecnológicas LTDA.</div>
-        <div class="brand-sub" id="footer-sub">Tecnologia Licenciada • Ambientes Independentes</div>
-      </div>
-    </div>
-    <div class="sig-line">
-      <strong>M.Costa Soluções Tecnológicas LTDA.</strong>
-      <span>Assinatura Digital do Sistema</span>
-    </div>
-  </footer>
-
-  <!-- Modal ADM Master: Nova Licença de Gestor (Empresa) -->
-  <div class="modal-backdrop" id="tenant-modal">
-    <div class="modal">
-      <div class="eyebrow">ADM Master • Emissão de Licença</div>
-      <h3 style="margin-bottom:6px;color:var(--gold-bright);">Cadastrar Gestor (Empresa Independente)</h3>
-      <div class="subtitle" style="margin-bottom:14px;">O gestor receberá acesso exclusivo e totalmente desvinculado de outras empresas e do ADM Master, com grade de até 30 agentes.</div>
-      <form id="tenant-form">
-        <div class="field">
-          <label>Nome da Empresa / Gestor Contratante</label>
-          <input type="text" id="ten-company" required placeholder="Ex.: Alpha Segurança & Eventos LTDA" />
-        </div>
-        <div class="field">
-          <label>Nome do Responsável (Gestor)</label>
-          <input type="text" id="ten-manager-name" required placeholder="Ex.: Carlos Mendes" />
-        </div>
-        <div class="field">
-          <label>E-mail de acesso do Gestor</label>
-          <input type="email" id="ten-email" required placeholder="Ex.: gestor@alphaseguranca.com.br" />
-        </div>
-        <div class="field">
-          <label>WhatsApp do Gestor (para envio da chave de acesso)</label>
-          <input type="tel" id="ten-phone" placeholder="Ex.: 67999998888" />
-        </div>
-        <div class="actions" style="justify-content:flex-end;">
-          <button type="button" class="btn btn-secondary" onclick="closeTenantModal()">Cancelar</button>
-          <button type="submit" class="btn">Gerar Licença Independente</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Modal ADM Master: Editar Licença de Gestor -->
-  <div class="modal-backdrop" id="edit-tenant-modal">
-    <div class="modal">
-      <div class="eyebrow">ADM Master • Manutenção de Licença</div>
-      <h3 style="margin-bottom:14px;color:var(--gold-bright);">Editar Dados da Licença</h3>
-      <form id="edit-tenant-form">
-        <input type="hidden" id="edit-ten-id" />
-        <div class="field">
-          <label>Empresa / Contratante</label>
-          <input type="text" id="edit-ten-company" required />
-        </div>
-        <div class="field">
-          <label>Nome do Gestor</label>
-          <input type="text" id="edit-ten-manager-name" required />
-        </div>
-        <div class="field">
-          <label>E-mail de acesso</label>
-          <input type="email" id="edit-ten-email" required />
-        </div>
-        <div class="field">
-          <label>WhatsApp</label>
-          <input type="tel" id="edit-ten-phone" />
-        </div>
-        <div class="actions" style="justify-content:flex-end;">
-          <button type="button" class="btn btn-secondary" onclick="closeEditTenantModal()">Cancelar</button>
-          <button type="submit" class="btn">Salvar Licença</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Modal de Encaminhamento / Notificação via WhatsApp (Escala ou Convite) -->
-  <div class="modal-backdrop" id="whatsapp-modal">
-    <div class="modal">
-      <div class="eyebrow" id="wa-eyebrow">Encaminhamento operacional</div>
-      <h3 style="margin-bottom:6px;color:var(--gold-bright);" id="wa-modal-title">Notificar via WhatsApp</h3>
-      <div class="subtitle" id="wa-modal-subtitle" style="margin-bottom:14px;"></div>
-
-      <div class="field" id="wa-recipient-wrap">
-        <label>Selecionar destinatário</label>
-        <select id="wa-agent-select" onchange="onWaAgentChange()"></select>
-      </div>
-
-      <div class="field">
-        <label>Telefone / WhatsApp (com DDD)</label>
-        <input type="tel" id="wa-phone-input" placeholder="Ex.: 67999998888" oninput="updateWaPreview()" />
-      </div>
-
-      <div class="field">
-        <label>Link de acesso direto</label>
-        <div style="display:flex;gap:8px;">
-          <input type="text" id="wa-invite-link" readonly />
-          <button type="button" class="btn btn-secondary btn-sm" onclick="copyInviteLink()">Copiar</button>
-        </div>
-      </div>
-
-      <div class="field">
-        <label>Mensagem formatada para encaminhamento</label>
-        <textarea id="wa-message-preview" rows="7" oninput="updateWaLinkOnly()"></textarea>
-      </div>
-
-      <div class="actions" style="justify-content:space-between;align-items:center;">
-        <button type="button" class="btn btn-secondary btn-sm" onclick="closeWhatsappModal()">Fechar</button>
-        <a id="wa-send-anchor" href="#" target="_blank" rel="noopener noreferrer" class="btn">
-          Abrir WhatsApp e enviar
-        </a>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal do Gestor: Editar Conta de Agente da Própria Empresa -->
-  <div class="modal-backdrop" id="edit-agent-modal">
-    <div class="modal">
-      <div class="eyebrow">Equipe da Empresa</div>
-      <h3 style="margin-bottom:14px;color:var(--gold-bright);">Editar conta do agente</h3>
-      <form id="edit-agent-form">
-        <input type="hidden" id="edit-agent-id" />
-        <div class="field">
-          <label>Nome do agente</label>
-          <input type="text" id="edit-agent-name" required />
-        </div>
-        <div class="field">
-          <label>E-mail de acesso do agente</label>
-          <input type="email" id="edit-agent-email" required />
-        </div>
-        <div class="field">
-          <label>WhatsApp / Telefone (com DDD)</label>
-          <input type="tel" id="edit-agent-phone" placeholder="Ex.: 67999998888" />
-        </div>
-        <div class="actions" style="justify-content:flex-end;">
-          <button type="button" class="btn btn-secondary" onclick="closeEditAgentModal()">Cancelar</button>
-          <button type="submit" class="btn">Salvar alterações</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Modal do Gestor: Lotar Posto / Nova Escala -->
-  <div class="modal-backdrop" id="service-modal">
-    <div class="modal">
-      <h3 style="margin-bottom:14px;color:var(--gold-bright);">Lotar posto / Novo serviço</h3>
-      <form id="service-form">
-        <div class="field">
-          <label>Posto / Local de atuação</label>
-          <input type="text" id="srv-location" required placeholder="Ex.: Posto Central — Portaria A" />
-        </div>
-        <div class="field">
-          <label>Descrição / Função</label>
-          <input type="text" id="srv-title" required placeholder="Ex.: Controle de acesso e ronda" />
-        </div>
-        <div class="field">
-          <label>Agente da sua equipe</label>
-          <select id="srv-agent" required></select>
-        </div>
-        <div class="field">
-          <label>Data</label>
-          <input type="date" id="srv-date" required />
-        </div>
-        <div class="field">
-          <label>Horário de início</label>
-          <input type="time" id="srv-start" required />
-        </div>
-        <div class="field">
-          <label>Horário de término previsto</label>
-          <input type="time" id="srv-end" required />
-        </div>
-        <div class="field">
-          <label>WhatsApp do agente (opcional)</label>
-          <input type="tel" id="srv-phone" placeholder="Ex.: 67999998888" />
-        </div>
-        <div class="field">
-          <label>Valor da diária (R$)</label>
-          <input type="number" id="srv-rate" step="0.01" min="0" required placeholder="Ex.: 180.00" />
-        </div>
-        <div class="actions" style="justify-content:flex-end;">
-          <button type="button" class="btn btn-secondary" onclick="closeServiceModal()">Cancelar</button>
-          <button type="submit" class="btn">Salvar lotação</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Modal do Gestor: Registrar Pagamento -->
-  <div class="modal-backdrop" id="pay-modal">
-    <div class="modal">
-      <h3 style="margin-bottom:6px;color:var(--gold-bright);">Registrar pagamento</h3>
-      <div class="subtitle" id="pay-agent-info" style="margin-bottom:14px;"></div>
-      <form id="pay-form">
-        <input type="hidden" id="pay-agent-id" />
-        <div class="field">
-          <label>Valor a pagar (R$)</label>
-          <input type="number" id="pay-amount" step="0.01" min="0.01" required />
-        </div>
-        <div class="field">
-          <label>Observação</label>
-          <input type="text" id="pay-note" placeholder="Ex.: Fechamento semanal via PIX" />
-        </div>
-        <div class="actions" style="justify-content:flex-end;">
-          <button type="button" class="btn btn-secondary" onclick="closePayModal()">Cancelar</button>
-          <button type="submit" class="btn">Confirmar pagamento</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  
-  <!-- Modal de Configuração da Ligação Supabase (URL + Chave Pública anon) -->
-  <div class="modal-backdrop" id="supabase-config-modal">
-    <div class="modal">
-      <div class="eyebrow">Base de Dados na Nuvem • Supabase</div>
-      <h3 style="margin-bottom:6px;color:var(--gold-bright);">Configurar Ligação ao Supabase</h3>
-      <div class="subtitle" style="margin-bottom:14px;">Ligue o sistema ao projeto <strong>EscalaManager</strong> usando a chave pública (<code>anon</code> / publishable). Nunca use a chave <code>service_role</code> no navegador.</div>
-      <form id="supabase-config-form">
-        <div class="field">
-          <label>Project URL do Supabase</label>
-          <input type="url" id="sb-url-input" required placeholder="https://liqwvrrliggeefyvbgua.supabase.co" />
-        </div>
-        <div class="field">
-          <label>Chave Pública (anon / publishable key)</label>
-          <input type="text" id="sb-key-input" required placeholder="Cole aqui a chave pública anon do Supabase" />
-        </div>
-        <div class="actions" style="justify-content:space-between;">
-          <div style="display:flex;gap:8px;"><button type="button" class="btn btn-danger btn-sm" onclick="clearSupabaseConfig()">Desligar Nuvem</button><button type="button" class="btn btn-secondary btn-sm" onclick="testSupabaseConnection()">Testar</button></div>
-          <div style="display:flex;gap:8px;">
-            <button type="button" class="btn btn-secondary btn-sm" onclick="closeSupabaseConfigModal()">Cancelar</button>
-            <button type="submit" class="btn btn-sm">Guardar e Sincronizar</button>
-          </div>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <nav class="bottom-nav no-print" id="bottom-nav"></nav>
-
-  <script>
+<script>
     
     // ==================== INTEGRAÇÃO SUPABASE (NUVEM ISOLADA POR EMPRESA) ====================
     const DEFAULT_SUPABASE_URL = "https://liqwvrrliggeefyvbgua.supabase.co";
@@ -1478,67 +918,69 @@
         const fin = getAgentFinance(ten, u.id);
         const userServices = ten.services.filter(s => s.agentId === u.id);
         const shiftsList = userServices.length
-          ? `<ul>${userServices.map(s => `
-              <li>
-                ${formatDateBR(s.date)} (${s.startTime}–${s.endTime}) — <strong>${s.location}</strong> (${s.title}) —
-                Diária: <strong>${formatBRL(s.dailyRate)}</strong> [${s.status === "completed" ? "Concluído / Acumulado" : "Pendente/Agendado"}]
-              </li>
-            `).join("")}</ul>`
-          : `<p style="color:#666;">Nenhuma escala registrada.</p>`;
+          ? "<ul>" + userServices.map(s => (
+              "<li>" +
+              formatDateBR(s.date) + " (" + s.startTime + "–" + s.endTime + ") — " +
+              "<strong>" + s.location + "</strong> (" + s.title + ") — " +
+              "Diária: <strong>" + formatBRL(s.dailyRate) + "</strong> " +
+              "[" + (s.status === "completed" ? "Concluído / Acumulado" : "Pendente/Agendado") + "]" +
+              "</li>"
+            )).join("") + "</ul>"
+          : "<p style=\"color:#666;\">Nenhuma escala registrada.</p>";
 
-        return `
-          <div style="border:1px solid #d4af37;border-radius:10px;padding:14px;margin-bottom:16px;">
-            <h3 style="margin:0 0 4px;">${u.name} (${u.email})</h3>
-            <p style="margin:0 0 10px;font-size:13px;color:#333;">
-              Dias escalados: <strong>${fin.scheduledDaysCount}</strong> |
-              Acumulado (concluídos): <strong>${formatBRL(fin.earned)}</strong> |
-              Já pago: <strong>${formatBRL(fin.paid)}</strong> |
-              Total a receber: <strong>${formatBRL(fin.balanceDue)}</strong>
-            </p>
-            ${shiftsList}
-          </div>
-        `;
+        return (
+          "<div style=\"border:1px solid #d4af37;border-radius:10px;padding:14px;margin-bottom:16px;\">" +
+          "<h3 style=\"margin:0 0 4px;\">" + u.name + " (" + u.email + ")</h3>" +
+          "<p style=\"margin:0 0 10px;font-size:13px;color:#333;\">" +
+          "Dias escalados: <strong>" + fin.scheduledDaysCount + "</strong> | " +
+          "Acumulado (concluídos): <strong>" + formatBRL(fin.earned) + "</strong> | " +
+          "Já pago: <strong>" + formatBRL(fin.paid) + "</strong> | " +
+          "Total a receber: <strong>" + formatBRL(fin.balanceDue) + "</strong>" +
+          "</p>" +
+          shiftsList +
+          "</div>"
+        );
       }).join("");
 
-      win.document.write(`
-        <!DOCTYPE html>
-        <html lang="pt-BR">
-        <head>
-          <meta charset="UTF-8" />
-          <title>Fechamento de Diárias — ${ten.companyName}</title>
-          <style>
-            body { font-family: system-ui, -apple-system, sans-serif; padding: 28px; color: #111; }
-            .header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; border-bottom: 2px solid #d4af37; padding-bottom: 14px; }
-            h1 { margin: 0 0 2px; font-size: 20px; }
-            .meta { color: #555; font-size: 12px; }
-            ul { margin: 6px 0 0 18px; font-size: 12px; line-height: 1.5; }
-            .footer-sig { margin-top: 28px; padding-top: 12px; border-top: 1px solid #d4af37; display: flex; justify-content: space-between; font-size: 12px; color: #333; }
-            @media print { .no-print { display: none; } }
-          </style>
-        </head>
-        <body>
-          <div class="no-print" style="margin-bottom:16px;">
-            <button onclick="window.print()" style="padding:8px 14px;background:#111;color:#ebd073;border:1px solid #d4af37;border-radius:6px;cursor:pointer;font-weight:700;">
-              Salvar / Imprimir como PDF
-            </button>
-          </div>
-          <div class="header">
-            <div>${logoSvg}</div>
-            <div>
-              <h1>Fechamento de Diárias — ${ten.companyName}</h1>
-              <div class="meta">Responsável: ${ten.managerName} • Emitido em ${new Date().toLocaleString("pt-BR")} • Tecnologia: ${PLATFORM_OWNER}</div>
-            </div>
-          </div>
-          ${rowsHtml || "<p>Sem dados de agentes para o fechamento.</p>"}
-          <div class="footer-sig">
-            <div><strong>${ten.companyName}</strong><br/>Gestão Independente</div>
-            <div style="text-align:right;border-top:1px solid #111;padding-top:4px;min-width:220px;">
-              <strong>${PLATFORM_OWNER}</strong><br/>Assinatura Digital do Sistema
-            </div>
-          </div>
-        </body>
-        </html>
-      `);
+      const docHtml = [
+        "<!DOCTYPE html>",
+        "<html lang=\"pt-BR\">",
+        "<head>",
+        "<meta charset=\"UTF-8\" />",
+        "<title>Fechamento de Diárias — " + ten.companyName + "</title>",
+        "<style>",
+        "body { font-family: system-ui, -apple-system, sans-serif; padding: 28px; color: #111; }",
+        ".header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; border-bottom: 2px solid #d4af37; padding-bottom: 14px; }",
+        "h1 { margin: 0 0 2px; font-size: 20px; }",
+        ".meta { color: #555; font-size: 12px; }",
+        "ul { margin: 6px 0 0 18px; font-size: 12px; line-height: 1.5; }",
+        ".footer-sig { margin-top: 28px; padding-top: 12px; border-top: 1px solid #d4af37; display: flex; justify-content: space-between; font-size: 12px; color: #333; }",
+        "@media print { .no-print { display: none; } }",
+        "</style>",
+        "</head>",
+        "<body>",
+        "<div class=\"no-print\" style=\"margin-bottom:16px;\">",
+        "<button onclick=\"window.print()\" style=\"padding:8px 14px;background:#111;color:#ebd073;border:1px solid #d4af37;border-radius:6px;cursor:pointer;font-weight:700;\">Salvar / Imprimir como PDF</button>",
+        "</div>",
+        "<div class=\"header\">",
+        "<div>" + logoSvg + "</div>",
+        "<div>",
+        "<h1>Fechamento de Diárias — " + ten.companyName + "</h1>",
+        "<div class=\"meta\">Responsável: " + ten.managerName + " • Emitido em " + new Date().toLocaleString("pt-BR") + " • Tecnologia: " + PLATFORM_OWNER + "</div>",
+        "</div>",
+        "</div>",
+        (rowsHtml || "<p>Sem dados de agentes para o fechamento.</p>"),
+        "<div class=\"footer-sig\">",
+        "<div><strong>" + ten.companyName + "</strong><br/>Gestão Independente</div>",
+        "<div style=\"text-align:right;border-top:1px solid #111;padding-top:4px;min-width:220px;\">",
+        "<strong>" + PLATFORM_OWNER + "</strong><br/>Assinatura Digital do Sistema",
+        "</div>",
+        "</div>",
+        "</body>",
+        "</html>"
+      ].join("\n");
+
+      win.document.write(docHtml);
       win.document.close();
     }
 
@@ -1552,50 +994,35 @@
         canceled: "Cancelado"
       };
 
-      return `
-        <div class="card">
-          <div class="card-top">
-            <div>
-              <strong style="font-size:15px;">${srv.location}</strong>
-              <div style="font-size:13px;color:var(--muted);">${srv.title}</div>
-            </div>
-            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-              <span class="badge badge-money">Diária: ${formatBRL(srv.dailyRate)}</span>
-              <span class="badge">${statusLabels[srv.status]}</span>
-            </div>
-          </div>
-          <div style="font-size:13px;color:var(--muted);">
-            Data: <strong style="color:var(--text);">${formatDateBR(srv.date)}</strong> • Horário: <strong style="color:var(--text);">${srv.startTime} às ${srv.endTime}</strong>
-            ${showAgentName ? ` • Agente: <strong style="color:var(--gold-bright);">${agent ? agent.name : "—"}</strong>` : ""}
-          </div>
-          ${srv.arrivedAt ? `<div style="font-size:12px;color:var(--gold-bright);margin-top:4px;">Chegada: ${new Date(srv.arrivedAt).toLocaleTimeString("pt-BR")}</div>` : ""}
-          ${srv.departedAt ? `<div style="font-size:12px;color:var(--muted);margin-top:2px;">Saída: ${new Date(srv.departedAt).toLocaleTimeString("pt-BR")} • Diária acumulada</div>` : ""}
+      const photosHtml = srv.photos.length
+        ? "<div class=\"photo-strip\">" + srv.photos.map(p => (
+            "<div class=\"photo-item\"><img src=\"" + p.dataUrl + "\" alt=\"Evidência\" /><span>" + p.timestamp + "</span></div>"
+          )).join("") + "</div>"
+        : "";
 
-          <div class="actions no-print">
-            ${srv.status === "scheduled" ? `<button class="btn btn-sm" onclick="confirmArrival('${srv.id}')">Confirmar chegada</button>` : ""}
-            ${srv.status === "in_progress" ? `
-              <button class="btn btn-sm" ${!departureAllowed ? "disabled title='Disponível após o horário previsto de término'" : ""} onclick="confirmDeparture('${srv.id}')">
-                Confirmar saída
-              </button>
-            ` : ""}
-            <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
-              + Foto
-              <input type="file" accept="image/*" capture="environment" hidden onchange="handlePhotoUpload(event, '${srv.id}')" />
-            </label>
-          </div>
+      const departureBtn = srv.status === "in_progress"
+        ? "<button class=\"btn btn-sm\" " + (!departureAllowed ? "disabled title=\"Disponível após o horário previsto de término\" " : "") + "onclick=\"confirmDeparture('" + srv.id + "')\">Confirmar saída</button>"
+        : "";
 
-          ${srv.photos.length ? `
-            <div class="photo-strip">
-              ${srv.photos.map(p => `
-                <div class="photo-item">
-                  <img src="${p.dataUrl}" alt="Evidência" />
-                  <span>${p.timestamp}</span>
-                </div>
-              `).join("")}
-            </div>
-          ` : ""}
-        </div>
-      `;
+      return (
+        "<div class=\"card\">" +
+        "<div class=\"card-top\">" +
+        "<div><strong style=\"font-size:15px;\">" + srv.location + "</strong><div style=\"font-size:13px;color:var(--muted);\">" + srv.title + "</div></div>" +
+        "<div style=\"display:flex;gap:6px;align-items:center;flex-wrap:wrap;\"><span class=\"badge badge-money\">Diária: " + formatBRL(srv.dailyRate) + "</span><span class=\"badge\">" + statusLabels[srv.status] + "</span></div>" +
+        "</div>" +
+        "<div style=\"font-size:13px;color:var(--muted);\">Data: <strong style=\"color:var(--text);\">" + formatDateBR(srv.date) + "</strong> • Horário: <strong style=\"color:var(--text);\">" + srv.startTime + " às " + srv.endTime + "</strong>" +
+        (showAgentName ? " • Agente: <strong style=\"color:var(--gold-bright);\">" + (agent ? agent.name : "—") + "</strong>" : "") +
+        "</div>" +
+        (srv.arrivedAt ? "<div style=\"font-size:12px;color:var(--gold-bright);margin-top:4px;\">Chegada: " + new Date(srv.arrivedAt).toLocaleTimeString("pt-BR") + "</div>" : "") +
+        (srv.departedAt ? "<div style=\"font-size:12px;color:var(--muted);margin-top:2px;\">Saída: " + new Date(srv.departedAt).toLocaleTimeString("pt-BR") + " • Diária acumulada</div>" : "") +
+        "<div class=\"actions no-print\">" +
+        (srv.status === "scheduled" ? "<button class=\"btn btn-sm\" onclick=\"confirmArrival('" + srv.id + "')\">Confirmar chegada</button>" : "") +
+        departureBtn +
+        "<label class=\"btn btn-secondary btn-sm\" style=\"cursor:pointer;\">+ Foto<input type=\"file\" accept=\"image/*\" capture=\"environment\" hidden onchange=\"handlePhotoUpload(event, '" + srv.id + "')\" /></label>" +
+        "</div>" +
+        photosHtml +
+        "</div>"
+      );
     }
 
     function render() {
@@ -1605,128 +1032,92 @@
       const topActions = document.getElementById("topbar-actions");
       const nav = document.getElementById("bottom-nav");
       const app = document.getElementById("app");
+      const sbLabel = isSupabaseConnected() ? "☁️ Supabase Ligado" : "☁️ Ligar Supabase";
+      const sbBtnHtml = "<button class=\"btn btn-secondary btn-sm no-print\" onclick=\"openSupabaseConfigModal()\">" + sbLabel + "</button>";
 
-      // ==================== TELA DE LOGIN / PORTAL DE ACESSO INDEPENDENTE ====================
       if (mode === "logged_out") {
         topBrandTitle.textContent = PLATFORM_OWNER;
-        banner.innerHTML = `Portal de Autenticação • Ambientes Independentes`;
-        topActions.innerHTML = `<button class="btn btn-secondary btn-sm no-print" onclick="openSupabaseConfigModal()">${isSupabaseConnected() ? "☁️ Supabase Ligado" : "☁️ Ligar Supabase"}</button><span class="sync-dot">Acesso Segregado</span>`;
+        banner.textContent = "Portal de Autenticação • Ambientes Independentes";
+        topActions.innerHTML = sbBtnHtml + "<span class=\"sync-dot\">Acesso Segregado</span>";
         nav.style.display = "none";
 
-        app.innerHTML = `
-          <div class="login-box">
-            <div class="eyebrow">Acesso ao Sistema</div>
-            <h2 style="font-size:22px;margin-bottom:6px;">Entrar no Ambiente</h2>
-            <p class="subtitle" style="margin-bottom:16px;">Informe seu e-mail e chave/código de acesso para entrar no seu ambiente.</p>
-
-            <form onsubmit="handlePortalLogin(event)">
-              <div class="field">
-                <label>Tipo de Acesso</label>
-                <select id="login-role">
-                  <option value="manager">Gestor (Empresa Contratante)</option>
-                  <option value="agent">Agente Operacional</option>
-                  <option value="master">ADM Master do Sistema</option>
-                </select>
-              </div>
-              <div class="field">
-                <label>E-mail cadastrado</label>
-                <input type="email" id="login-email" required placeholder="seu@email.com.br" />
-              </div>
-              <div class="field">
-                <label>Chave de Acesso / Código</label>
-                <input type="text" id="login-secret" required placeholder="Ex.: MC-XXXXXX ou AG-XXXX" />
-              </div>
-              <button type="submit" class="btn" style="width:100%;">Acessar Ambiente</button>
-            </form>
-          </div>
-        `;
+        app.innerHTML = (
+          "<div class=\"login-box\">" +
+          "<div class=\"eyebrow\">Acesso ao Sistema</div>" +
+          "<h2 style=\"font-size:22px;margin-bottom:6px;\">Entrar no Ambiente</h2>" +
+          "<p class=\"subtitle\" style=\"margin-bottom:16px;\">Informe seu e-mail e chave/código de acesso para entrar no seu ambiente.</p>" +
+          "<form onsubmit=\"handlePortalLogin(event)\">" +
+          "<div class=\"field\"><label>Tipo de Acesso</label><select id=\"login-role\">" +
+          "<option value=\"manager\">Gestor (Empresa Contratante)</option>" +
+          "<option value=\"agent\">Agente Operacional</option>" +
+          "<option value=\"master\">ADM Master do Sistema</option>" +
+          "</select></div>" +
+          "<div class=\"field\"><label>E-mail cadastrado</label><input type=\"email\" id=\"login-email\" required placeholder=\"seu@email.com.br\" /></div>" +
+          "<div class=\"field\"><label>Chave de Acesso / Código</label><input type=\"text\" id=\"login-secret\" required placeholder=\"Ex.: MC-XXXXXX ou AG-XXXX\" /></div>" +
+          "<button type=\"submit\" class=\"btn\" style=\"width:100%;\">Acessar Ambiente</button>" +
+          "</form>" +
+          "</div>"
+        );
         return;
       }
 
       if (mode === "master") {
         topBrandTitle.textContent = PLATFORM_OWNER;
-        banner.innerHTML = `Sessão: <strong style="color:var(--text);">ADM Master do Sistema</strong> • <span class="badge badge-role">CONTROLE DE LICENÇAS</span>`;
-        topActions.innerHTML = `<button class="btn btn-secondary btn-sm no-print" onclick="openSupabaseConfigModal()">${isSupabaseConnected() ? "☁️ Supabase Ligado" : "☁️ Ligar Supabase"}</button>` +
-          <span class="sync-dot">Licenciamento Ativo</span>
-          <button class="btn btn-secondary btn-sm no-print" onclick="logoutToPortal()">Sair / Trocar Acesso</button>
-        `;
+        banner.innerHTML = "Sessão: <strong style=\"color:var(--text);\">ADM Master do Sistema</strong> • <span class=\"badge badge-role\">CONTROLE DE LICENÇAS</span>";
+        topActions.innerHTML = sbBtnHtml +
+          "<span class=\"sync-dot\">Licenciamento Ativo</span>" +
+          "<button class=\"btn btn-secondary btn-sm no-print\" onclick=\"logoutToPortal()\">Sair / Trocar Acesso</button>";
         nav.style.display = "none";
 
         const activeCount = state.tenants.filter(t => t.status === "active").length;
         const suspendedCount = state.tenants.filter(t => t.status !== "active").length;
 
-        app.innerHTML = `
-          <div class="eyebrow">Administração Master • Sem Vínculo Operacional</div>
-          <h1>Gestores & Licenças Independentes</h1>
-          <div class="subtitle">Cadastre, ative ou suspenda acessos de Gestores (Empresas). Cada Gestor opera em ambiente 100% isolado, sem vínculo com você ou com outras empresas.</div>
+        const tenantsHtml = state.tenants.length
+          ? state.tenants.map(t => (
+              "<div class=\"card\">" +
+              "<div class=\"card-top\">" +
+              "<div><strong style=\"font-size:16px;\">" + t.companyName + "</strong>" +
+              "<div style=\"font-size:13px;color:var(--muted);\">Gestor: <strong style=\"color:var(--text);\">" + t.managerName + "</strong> • " + t.managerEmail +
+              (t.managerPhone ? " • WhatsApp: " + t.managerPhone : "") + "</div></div>" +
+              "<div style=\"display:flex;gap:6px;align-items:center;flex-wrap:wrap;\">" +
+              "<span class=\"badge badge-money\">Chave: " + t.accessKey + "</span>" +
+              "<span class=\"badge " + (t.status === "active" ? "badge-role" : "badge-suspended") + "\">" + (t.status === "active" ? "ATIVA" : "SUSPENSA") + "</span>" +
+              "</div></div>" +
+              "<div style=\"font-size:12px;color:var(--muted);margin-top:6px;\">Ambiente independente • Capacidade contratada: <strong style=\"color:var(--text);\">Grade de até " + MAX_AGENTS_PER_TENANT + " agentes</strong> • Sem vínculo com ADM Master</div>" +
+              "<div class=\"actions no-print\">" +
+              "<button class=\"btn btn-sm\" onclick=\"openWhatsappForTenantLicense(state.tenants.find(function(x){return x.id==='" + t.id + "';}))\">Enviar Acesso via WhatsApp</button>" +
+              "<button class=\"btn btn-secondary btn-sm\" onclick=\"openEditTenantModal('" + t.id + "')\">Editar Licença</button>" +
+              "<button class=\"btn btn-secondary btn-sm\" onclick=\"regenerateTenantKey('" + t.id + "')\">Nova Chave</button>" +
+              "<button class=\"btn btn-secondary btn-sm\" onclick=\"toggleTenantStatus('" + t.id + "')\">" + (t.status === "active" ? "Suspender" : "Reativar") + "</button>" +
+              "<button class=\"btn btn-danger btn-sm\" onclick=\"deleteTenant('" + t.id + "')\">Remover</button>" +
+              "</div></div>"
+            )).join("")
+          : (
+              "<div class=\"empty-box\">" +
+              "<h3>Nenhuma empresa licenciada ainda</h3>" +
+              "<p>Cadastre o primeiro Gestor (Empresa) para gerar sua chave de acesso independente.</p>" +
+              "<button class=\"btn\" onclick=\"openTenantModal()\">+ Cadastrar Novo Gestor</button>" +
+              "</div>"
+            );
 
-          <div class="actions no-print" style="margin-bottom:16px;">
-            <button class="btn" onclick="openTenantModal()">+ Cadastrar Novo Gestor (Empresa)</button>
-            <button class="btn btn-secondary" onclick="logoutToPortal()">Tela de Login Público</button>
-          </div>
-
-          <div class="stats-grid">
-            <div class="stat-card">
-              <div class="stat-label">Empresas Ativas</div>
-              <div class="stat-value" style="color:var(--gold-bright);">${activeCount}</div>
-              <div class="stat-sub">ambientes independentes em operação</div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-label">Licenças Suspensas</div>
-              <div class="stat-value">${suspendedCount}</div>
-              <div class="stat-sub">limite padrão: até ${MAX_AGENTS_PER_TENANT} agentes/empresa</div>
-            </div>
-          </div>
-
-          <div class="section-header">
-            <h2 style="font-size:20px;">Carteiras de Gestores (Empresas)</h2>
-          </div>
-
-          ${state.tenants.length ? state.tenants.map(t => `
-            <div class="card">
-              <div class="card-top">
-                <div>
-                  <strong style="font-size:16px;">${t.companyName}</strong>
-                  <div style="font-size:13px;color:var(--muted);">
-                    Gestor: <strong style="color:var(--text);">${t.managerName}</strong> • ${t.managerEmail}
-                    ${t.managerPhone ? ` • WhatsApp: ${t.managerPhone}` : ""}
-                  </div>
-                </div>
-                <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-                  <span class="badge badge-money">Chave: ${t.accessKey}</span>
-                  <span class="badge ${t.status === "active" ? "badge-role" : "badge-suspended"}">
-                    ${t.status === "active" ? "ATIVA" : "SUSPENSA"}
-                  </span>
-                </div>
-              </div>
-
-              <div style="font-size:12px;color:var(--muted);margin-top:6px;">
-                Ambiente independente • Capacidade contratada: <strong style="color:var(--text);">Grade de até ${MAX_AGENTS_PER_TENANT} agentes</strong> • Sem vínculo com ADM Master
-              </div>
-
-              <div class="actions no-print">
-                <button class="btn btn-sm" onclick="openWhatsappForTenantLicense(state.tenants.find(x => x.id === '${t.id}'))">Enviar Acesso via WhatsApp</button>
-                
-                <button class="btn btn-secondary btn-sm" onclick="openEditTenantModal('${t.id}')">Editar Licença</button>
-                <button class="btn btn-secondary btn-sm" onclick="regenerateTenantKey('${t.id}')">Nova Chave</button>
-                <button class="btn btn-secondary btn-sm" onclick="toggleTenantStatus('${t.id}')">
-                  ${t.status === "active" ? "Suspender" : "Reativar"}
-                </button>
-                <button class="btn btn-danger btn-sm" onclick="deleteTenant('${t.id}')">Remover</button>
-              </div>
-            </div>
-          `).join("") : `
-            <div class="empty-box">
-              <h3>Nenhuma empresa licenciada ainda</h3>
-              <p>Cadastre o primeiro Gestor (Empresa) para gerar sua chave de acesso independente.</p>
-              <button class="btn" onclick="openTenantModal()">+ Cadastrar Novo Gestor</button>
-            </div>
-          `}
-        `;
+        app.innerHTML = (
+          "<div class=\"eyebrow\">Administração Master • Sem Vínculo Operacional</div>" +
+          "<h1>Gestores & Licenças Independentes</h1>" +
+          "<div class=\"subtitle\">Cadastre, ative ou suspenda acessos de Gestores (Empresas). Cada Gestor opera em ambiente 100% isolado, sem vínculo com você ou com outras empresas.</div>" +
+          "<div class=\"actions no-print\" style=\"margin-bottom:16px;\">" +
+          "<button class=\"btn\" onclick=\"openTenantModal()\">+ Cadastrar Novo Gestor (Empresa)</button>" +
+          "<button class=\"btn btn-secondary\" onclick=\"logoutToPortal()\">Tela de Login Público</button>" +
+          "</div>" +
+          "<div class=\"stats-grid\">" +
+          "<div class=\"stat-card\"><div class=\"stat-label\">Empresas Ativas</div><div class=\"stat-value\" style=\"color:var(--gold-bright);\">" + activeCount + "</div><div class=\"stat-sub\">ambientes independentes em operação</div></div>" +
+          "<div class=\"stat-card\"><div class=\"stat-label\">Licenças Suspensas</div><div class=\"stat-value\">" + suspendedCount + "</div><div class=\"stat-sub\">limite padrão: até " + MAX_AGENTS_PER_TENANT + " agentes/empresa</div></div>" +
+          "</div>" +
+          "<div class=\"section-header\"><h2 style=\"font-size:20px;\">Carteiras de Gestores (Empresas)</h2></div>" +
+          tenantsHtml
+        );
         return;
       }
 
-      // ==================== AMBIENTE ISOLADO DO GESTOR (EMPRESA) OU AGENTE ====================
       const ten = getActiveTenant();
       if (!ten || ten.status !== "active") {
         logoutToPortal();
@@ -1736,7 +1127,6 @@
       topBrandTitle.textContent = ten.companyName;
       nav.style.display = "grid";
 
-      // Submodo: Agente da Empresa
       if (mode === "tenant_agent") {
         const agent = getActiveAgent();
         if (!agent) {
@@ -1744,23 +1134,18 @@
           return;
         }
 
-        banner.innerHTML = `Agente: <strong style="color:var(--text);">${agent.name}</strong> • <span class="badge badge-role">${ten.companyName}</span>`;
-        topActions.innerHTML = `<button class="btn btn-secondary btn-sm no-print" onclick="openSupabaseConfigModal()">${isSupabaseConnected() ? "☁️ Supabase Ligado" : "☁️ Ligar Supabase"}</button>` +
-          <span class="sync-dot">Escala da Empresa</span>
-          <button class="btn btn-secondary btn-sm no-print" onclick="enterTenantManagerSession('${ten.id}')">Voltar ao Gestor</button>
-          <button class="btn btn-secondary btn-sm no-print" onclick="logoutToPortal()">Sair</button>
-        `;
+        banner.innerHTML = "Agente: <strong style=\"color:var(--text);\">" + agent.name + "</strong> • <span class=\"badge badge-role\">" + ten.companyName + "</span>";
+        topActions.innerHTML = sbBtnHtml +
+          "<span class=\"sync-dot\">Escala da Empresa</span>" +
+          "<button class=\"btn btn-secondary btn-sm no-print\" onclick=\"enterTenantManagerSession('" + ten.id + "')\">Voltar ao Gestor</button>" +
+          "<button class=\"btn btn-secondary btn-sm no-print\" onclick=\"logoutToPortal()\">Sair</button>";
 
         nav.style.gridTemplateColumns = "repeat(2, 1fr)";
         if (state.activeTab === "team") state.activeTab = "overview";
-        nav.innerHTML = `
-          <button class="nav-btn ${state.activeTab === "overview" ? "active" : ""}" onclick="switchTab('overview')">
-            <span>💼</span><span>Meu Painel</span>
-          </button>
-          <button class="nav-btn ${state.activeTab === "schedule" ? "active" : ""}" onclick="switchTab('schedule')">
-            <span>📅</span><span>Meus Dias</span>
-          </button>
-        `;
+        nav.innerHTML = (
+          "<button class=\"nav-btn " + (state.activeTab === "overview" ? "active" : "") + "\" onclick=\"switchTab('overview')\"><span>💼</span><span>Meu Painel</span></button>" +
+          "<button class=\"nav-btn " + (state.activeTab === "schedule" ? "active" : "") + "\" onclick=\"switchTab('schedule')\"><span>📅</span><span>Meus Dias</span></button>"
+        );
 
         const fin = getAgentFinance(ten, agent.id);
         const myServices = ten.services
@@ -1768,36 +1153,21 @@
           .sort((a, b) => a.startAt.localeCompare(b.startAt));
 
         if (state.activeTab === "overview") {
-          app.innerHTML = `
-            <div class="eyebrow">${ten.companyName} • Painel do Agente</div>
-            <h1>Olá, ${agent.name}.</h1>
-            <div class="subtitle">Acompanhe seus dias escalados, diárias e total a receber.</div>
+          const srvCards = myServices.length
+            ? myServices.map(s => renderServiceCard(ten, s, false)).join("")
+            : "<div class=\"empty-box\"><h3>Nenhuma escala atribuída ainda</h3><p>Quando o gestor da " + ten.companyName + " lotar você em um posto, ele aparecerá aqui.</p></div>";
 
-            <div class="stats-grid">
-              <div class="stat-card">
-                <div class="stat-label">Total a receber</div>
-                <div class="stat-value" style="color:var(--gold-bright);">${formatBRL(fin.balanceDue)}</div>
-                <div class="stat-sub">Pago: ${formatBRL(fin.paid)} • Acumulado: ${formatBRL(fin.earned)}</div>
-              </div>
-              <div class="stat-card">
-                <div class="stat-label">Dias escalados</div>
-                <div class="stat-value">${fin.scheduledDaysCount}</div>
-                <div class="stat-sub">${fin.totalShifts} posto(s) • Previsto em aberto: ${formatBRL(fin.scheduledValue)}</div>
-              </div>
-            </div>
-
-            <div class="section-header">
-              <h2 style="font-size:20px;">Minhas diárias e postos</h2>
-              <button class="btn btn-secondary btn-sm no-print" onclick="exportClosingPDF('${agent.id}')">Exportar meu PDF</button>
-            </div>
-
-            ${myServices.length ? myServices.map(s => renderServiceCard(ten, s, false)).join("") : `
-              <div class="empty-box">
-                <h3>Nenhuma escala atribuída ainda</h3>
-                <p>Quando o gestor da ${ten.companyName} lotar você em um posto, ele aparecerá aqui.</p>
-              </div>
-            `}
-          `;
+          app.innerHTML = (
+            "<div class=\"eyebrow\">" + ten.companyName + " • Painel do Agente</div>" +
+            "<h1>Olá, " + agent.name + ".</h1>" +
+            "<div class=\"subtitle\">Acompanhe seus dias escalados, diárias e total a receber.</div>" +
+            "<div class=\"stats-grid\">" +
+            "<div class=\"stat-card\"><div class=\"stat-label\">Total a receber</div><div class=\"stat-value\" style=\"color:var(--gold-bright);\">" + formatBRL(fin.balanceDue) + "</div><div class=\"stat-sub\">Pago: " + formatBRL(fin.paid) + " • Acumulado: " + formatBRL(fin.earned) + "</div></div>" +
+            "<div class=\"stat-card\"><div class=\"stat-label\">Dias escalados</div><div class=\"stat-value\">" + fin.scheduledDaysCount + "</div><div class=\"stat-sub\">" + fin.totalShifts + " posto(s) • Previsto em aberto: " + formatBRL(fin.scheduledValue) + "</div></div>" +
+            "</div>" +
+            "<div class=\"section-header\"><h2 style=\"font-size:20px;\">Minhas diárias e postos</h2><button class=\"btn btn-secondary btn-sm no-print\" onclick=\"exportClosingPDF('" + agent.id + "')\">Exportar meu PDF</button></div>" +
+            srvCards
+          );
         } else {
           const groupedByDate = myServices.reduce((acc, s) => {
             acc[s.date] = acc[s.date] || [];
@@ -1805,50 +1175,37 @@
             return acc;
           }, {});
 
-          app.innerHTML = `
-            <div class="eyebrow">${ten.companyName} • Escala Pessoal</div>
-            <h1>Meus Dias Escalados</h1>
-            <div class="subtitle">Detalhamento por data, horário, posto e valor de diária.</div>
+          const groupedHtml = Object.keys(groupedByDate).length
+            ? Object.entries(groupedByDate).map(([date, list]) => {
+                const dayTotal = list.reduce((sum, item) => sum + Number(item.dailyRate || 0), 0);
+                return (
+                  "<div class=\"section-header\"><strong>" + formatDateBR(date) + " (" + list.length + " posto" + (list.length > 1 ? "s" : "") + ")</strong><span class=\"badge badge-money\">Total do dia: " + formatBRL(dayTotal) + "</span></div>" +
+                  list.map(s => renderServiceCard(ten, s, false)).join("")
+                );
+              }).join("")
+            : "<div class=\"empty-box\"><h3>Sem dias escalados</h3><p>Você ainda não possui dias programados na agenda.</p></div>";
 
-            ${Object.keys(groupedByDate).length ? Object.entries(groupedByDate).map(([date, list]) => {
-              const dayTotal = list.reduce((sum, item) => sum + Number(item.dailyRate || 0), 0);
-              return `
-                <div class="section-header">
-                  <strong>${formatDateBR(date)} (${list.length} posto${list.length > 1 ? "s" : ""})</strong>
-                  <span class="badge badge-money">Total do dia: ${formatBRL(dayTotal)}</span>
-                </div>
-                ${list.map(s => renderServiceCard(ten, s, false)).join("")}
-              `;
-            }).join("") : `
-              <div class="empty-box">
-                <h3>Sem dias escalados</h3>
-                <p>Você ainda não possui dias programados na agenda.</p>
-              </div>
-            `}
-          `;
+          app.innerHTML = (
+            "<div class=\"eyebrow\">" + ten.companyName + " • Escala Pessoal</div>" +
+            "<h1>Meus Dias Escalados</h1>" +
+            "<div class=\"subtitle\">Detalhamento por data, horário, posto e valor de diária.</div>" +
+            groupedHtml
+          );
         }
         return;
       }
 
-      // ==================== SUBMODO: GESTOR DA EMPRESA (100% INDEPENDENTE) ====================
-      banner.innerHTML = `Gestor: <strong style="color:var(--text);">${ten.managerName}</strong> • <span class="badge badge-role">AMBIENTE EXCLUSIVO</span>`;
-      topActions.innerHTML = `<button class="btn btn-secondary btn-sm no-print" onclick="openSupabaseConfigModal()">${isSupabaseConnected() ? "☁️ Supabase Ligado" : "☁️ Ligar Supabase"}</button>` +
-        <span class="sync-dot">Grade ${ten.agents.length}/${MAX_AGENTS_PER_TENANT}</span>
-        <button class="btn btn-secondary btn-sm no-print" onclick="logoutToPortal()">Sair</button>
-      `;
+      banner.innerHTML = "Gestor: <strong style=\"color:var(--text);\">" + ten.managerName + "</strong> • <span class=\"badge badge-role\">AMBIENTE EXCLUSIVO</span>";
+      topActions.innerHTML = sbBtnHtml +
+        "<span class=\"sync-dot\">Grade " + ten.agents.length + "/" + MAX_AGENTS_PER_TENANT + "</span>" +
+        "<button class=\"btn btn-secondary btn-sm no-print\" onclick=\"logoutToPortal()\">Sair</button>";
 
       nav.style.gridTemplateColumns = "repeat(3, 1fr)";
-      nav.innerHTML = `
-        <button class="nav-btn ${state.activeTab === "overview" ? "active" : ""}" onclick="switchTab('overview')">
-          <span>~</span><span>Visão do Dia</span>
-        </button>
-        <button class="nav-btn ${state.activeTab === "schedule" ? "active" : ""}" onclick="switchTab('schedule')">
-          <span>🏗️</span><span>Postos & Escala</span>
-        </button>
-        <button class="nav-btn ${state.activeTab === "team" ? "active" : ""}" onclick="switchTab('team')">
-          <span>👥</span><span>Minha Equipe</span>
-        </button>
-      `;
+      nav.innerHTML = (
+        "<button class=\"nav-btn " + (state.activeTab === "overview" ? "active" : "") + "\" onclick=\"switchTab('overview')\"><span>📊</span><span>Visão do Dia</span></button>" +
+        "<button class=\"nav-btn " + (state.activeTab === "schedule" ? "active" : "") + "\" onclick=\"switchTab('schedule')\"><span>📅</span><span>Postos & Escala</span></button>" +
+        "<button class=\"nav-btn " + (state.activeTab === "team" ? "active" : "") + "\" onclick=\"switchTab('team')\"><span>👥</span><span>Minha Equipe</span></button>"
+      );
 
       const todayServices = ten.services.filter(s => s.date === todayISO);
       const totalBalanceDueAll = ten.agents.reduce((sum, u) => sum + getAgentFinance(ten, u.id).balanceDue, 0);
@@ -1861,163 +1218,121 @@
           completed: todayServices.filter(s => s.status === "completed").length
         };
 
-        app.innerHTML = `
-          <div class="eyebrow">${ten.companyName} • Painel de Gestão</div>
-          <h1>Planejamento & Operação</h1>
-          <div class="subtitle">Gestor: ${ten.managerName} • Grade de agentes: <strong style="color:var(--gold-bright);">${ten.agents.length}/${MAX_AGENTS_PER_TENANT}</strong> • ${new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</div>
+        const todayCards = todayServices.length
+          ? todayServices.map(s => renderServiceCard(ten, s, true)).join("")
+          : "<div class=\"empty-box\"><h3>Nenhum posto lotado para hoje</h3><p>Lotar um posto define o agente da sua equipe, local, horário e valor da diária.</p><button class=\"btn\" onclick=\"openServiceModal(todayISO)\">+ Lotar posto</button></div>";
 
-          <div class="actions no-print" style="margin-bottom:16px;">
-            <button class="btn" onclick="openServiceModal(todayISO)">+ Lotar posto</button>
-            <button class="btn btn-secondary" onclick="exportClosingPDF(null)">Fechamento Geral (PDF)</button>
-          </div>
-
-          <div class="stats-grid">
-            <div class="stat-card"><div class="stat-label">Grade de agentes</div><div class="stat-value">${ten.agents.length}/${MAX_AGENTS_PER_TENANT}</div><div class="stat-sub">agentes exclusivos da empresa</div></div>
-            <div class="stat-card"><div class="stat-label">Em andamento hoje</div><div class="stat-value">${counts.in_progress}</div><div class="stat-sub">${counts.scheduled} agendado(s) • ${counts.completed} concluído(s)</div></div>
-            <div class="stat-card"><div class="stat-label">Concluídos hoje</div><div class="stat-value">${counts.completed}</div><div class="stat-sub">diárias acumuladas</div></div>
-            <div class="stat-card"><div class="stat-label">Total a pagar</div><div class="stat-value" style="color:var(--gold-bright);">${formatBRL(totalBalanceDueAll)}</div><div class="stat-sub">Acumulado: ${formatBRL(totalEarnedAll)}</div></div>
-          </div>
-
-          <div class="section-header">
-            <h2 style="font-size:20px;">Postos e lotações de hoje</h2>
-            <button class="btn btn-secondary btn-sm no-print" onclick="switchTab('schedule')">Ver todos os postos →</button>
-          </div>
-
-          ${todayServices.length ? todayServices.map(s => renderServiceCard(ten, s, true)).join("") : `
-            <div class="empty-box">
-              <h3>Nenhum posto lotado para hoje</h3>
-              <p>Lotar um posto define o agente da sua equipe, local, horário e valor da diária.</p>
-              <button class="btn" onclick="openServiceModal(todayISO)">+ Lotar posto</button>
-            </div>
-          `}
-        `;
+        app.innerHTML = (
+          "<div class=\"eyebrow\">" + ten.companyName + " • Painel de Gestão</div>" +
+          "<h1>Planejamento & Operação</h1>" +
+          "<div class=\"subtitle\">Gestor: " + ten.managerName + " • Grade de agentes: <strong style=\"color:var(--gold-bright);\">" + ten.agents.length + "/" + MAX_AGENTS_PER_TENANT + "</strong> • " + new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + "</div>" +
+          "<div class=\"actions no-print\" style=\"margin-bottom:16px;\"><button class=\"btn\" onclick=\"openServiceModal(todayISO)\">+ Lotar posto</button><button class=\"btn btn-secondary\" onclick=\"exportClosingPDF(null)\">Fechamento Geral (PDF)</button></div>" +
+          "<div class=\"stats-grid\">" +
+          "<div class=\"stat-card\"><div class=\"stat-label\">Grade de agentes</div><div class=\"stat-value\">" + ten.agents.length + "/" + MAX_AGENTS_PER_TENANT + "</div><div class=\"stat-sub\">agentes exclusivos da empresa</div></div>" +
+          "<div class=\"stat-card\"><div class=\"stat-label\">Em andamento hoje</div><div class=\"stat-value\">" + counts.in_progress + "</div><div class=\"stat-sub\">" + counts.scheduled + " agendado(s) • " + counts.completed + " concluído(s)</div></div>" +
+          "<div class=\"stat-card\"><div class=\"stat-label\">Concluídos hoje</div><div class=\"stat-value\">" + counts.completed + "</div><div class=\"stat-sub\">diárias acumuladas</div></div>" +
+          "<div class=\"stat-card\"><div class=\"stat-label\">Total a pagar</div><div class=\"stat-value\" style=\"color:var(--gold-bright);\">" + formatBRL(totalBalanceDueAll) + "</div><div class=\"stat-sub\">Acumulado: " + formatBRL(totalEarnedAll) + "</div></div>" +
+          "</div>" +
+          "<div class=\"section-header\"><h2 style=\"font-size:20px;\">Postos e lotações de hoje</h2><button class=\"btn btn-secondary btn-sm no-print\" onclick=\"switchTab('schedule')\">Ver todos os postos →</button></div>" +
+          todayCards
+        );
       } else if (state.activeTab === "schedule") {
         const filtered = state.selectedDate
           ? ten.services.filter(s => s.date === state.selectedDate)
           : ten.services;
 
-        app.innerHTML = `
-          <div class="eyebrow">${ten.companyName} • Escalas</div>
-          <h1>Postos, Lotação & Horários</h1>
-          <div class="subtitle">Controle exclusivo dos postos e horários da sua empresa.</div>
+        const rows = filtered.length
+          ? filtered.map(s => {
+              const ag = ten.agents.find(u => u.id === s.agentId);
+              return (
+                "<tr>" +
+                "<td><strong>" + s.location + "</strong><br/><span style=\"color:var(--muted);font-size:12px;\">" + s.title + "</span></td>" +
+                "<td style=\"color:var(--gold-bright);\">" + (ag ? ag.name : "—") + "</td>" +
+                "<td>" + formatDateBR(s.date) + "</td>" +
+                "<td>" + s.startTime + " às " + s.endTime + "</td>" +
+                "<td><strong>" + formatBRL(s.dailyRate) + "</strong></td>" +
+                "<td><span class=\"badge\">" + s.status + "</span></td>" +
+                "</tr>"
+              );
+            }).join("")
+          : "<tr><td colspan=\"6\" style=\"text-align:center;color:var(--muted);padding:24px;\">Nenhum posto encontrado para o filtro selecionado.</td></tr>";
 
-          <div class="actions no-print" style="margin-bottom:16px;">
-            <input type="date" class="inline-input" value="${state.selectedDate}" onchange="state.selectedDate = this.value; saveState();" />
-            <button class="btn btn-secondary btn-sm" onclick="state.selectedDate = ''; saveState();">Mostrar todos os dias</button>
-            <button class="btn btn-sm" onclick="openServiceModal(state.selectedDate || todayISO)">+ Lotar posto</button>
-            <button class="btn btn-secondary btn-sm" onclick="exportClosingPDF(null)">Fechamento em PDF</button>
-          </div>
-
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Posto / Local</th>
-                  <th>Agente Lotado</th>
-                  <th>Data</th>
-                  <th>Início – Término</th>
-                  <th>Diária</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${filtered.length ? filtered.map(s => {
-                  const ag = ten.agents.find(u => u.id === s.agentId);
-                  return `
-                    <tr>
-                      <td><strong>${s.location}</strong><br/><span style="color:var(--muted);font-size:12px;">${s.title}</span></td>
-                      <td style="color:var(--gold-bright);">${ag ? ag.name : "—"}</td>
-                      <td>${formatDateBR(s.date)}</td>
-                      <td>${s.startTime} às ${s.endTime}</td>
-                      <td><strong>${formatBRL(s.dailyRate)}</strong></td>
-                      <td><span class="badge">${s.status}</span></td>
-                    </tr>
-                  `;
-                }).join("") : `
-                  <tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px;">Nenhum posto encontrado para o filtro selecionado.</td></tr>
-                `}
-              </tbody>
-            </table>
-          </div>
-
-          ${filtered.map(s => renderServiceCard(ten, s, true)).join("")}
-        `;
+        app.innerHTML = (
+          "<div class=\"eyebrow\">" + ten.companyName + " • Escalas</div>" +
+          "<h1>Postos, Lotação & Horários</h1>" +
+          "<div class=\"subtitle\">Controle exclusivo dos postos e horários da sua empresa.</div>" +
+          "<div class=\"actions no-print\" style=\"margin-bottom:16px;\">" +
+          "<input type=\"date\" class=\"inline-input\" value=\"" + state.selectedDate + "\" onchange=\"state.selectedDate = this.value; saveState();\" />" +
+          "<button class=\"btn btn-secondary btn-sm\" onclick=\"state.selectedDate = ''; saveState();\">Mostrar todos os dias</button>" +
+          "<button class=\"btn btn-sm\" onclick=\"openServiceModal(state.selectedDate || todayISO)\">+ Lotar posto</button>" +
+          "<button class=\"btn btn-secondary btn-sm\" onclick=\"exportClosingPDF(null)\">Fechamento em PDF</button>" +
+          "</div>" +
+          "<div class=\"table-wrap\"><table><thead><tr><th>Posto / Local</th><th>Agente Lotado</th><th>Data</th><th>Início – Término</th><th>Diária</th><th>Status</th></tr></thead><tbody>" + rows + "</tbody></table></div>" +
+          filtered.map(s => renderServiceCard(ten, s, true)).join("")
+        );
       } else if (state.activeTab === "team") {
         const atCap = ten.agents.length >= MAX_AGENTS_PER_TENANT;
-        app.innerHTML = `
-          <div class="eyebrow">${ten.companyName} • Grade de até ${MAX_AGENTS_PER_TENANT} agentes</div>
-          <h1>Minha Equipe (${ten.agents.length}/${MAX_AGENTS_PER_TENANT}) & Caixa</h1>
-          <div class="subtitle">Adicione, edite ou remova contas de agentes da sua empresa.</div>
+        const agentsHtml = ten.agents.length
+          ? ten.agents.map(u => {
+              const fin = getAgentFinance(ten, u.id);
+              return (
+                "<div class=\"card\">" +
+                "<div class=\"card-top\"><div><strong>" + u.name + "</strong> <span class=\"badge badge-role\">Cód: " + u.accessCode + "</span>" +
+                "<div style=\"font-size:13px;color:var(--muted);\">" + u.email + (u.phone ? " • WhatsApp: " + u.phone : "") + " • " + fin.scheduledDaysCount + " dia(s) escalado(s)</div></div></div>" +
+                "<div class=\"account-finance\">" +
+                "<div><span style=\"color:var(--muted);\">Acumulado</span><strong>" + formatBRL(fin.earned) + "</strong></div>" +
+                "<div><span style=\"color:var(--muted);\">Já pago</span><strong>" + formatBRL(fin.paid) + "</strong></div>" +
+                "<div><span style=\"color:var(--muted);\">Total a receber</span><strong style=\"color:var(--gold-bright);\">" + formatBRL(fin.balanceDue) + "</strong></div>" +
+                "</div>" +
+                "<div class=\"actions no-print\">" +
+                "<button class=\"btn btn-sm\" " + (fin.balanceDue <= 0 ? "disabled " : "") + "onclick=\"openPayModal('" + u.id + "')\">Registrar pagamento</button>" +
+                "<button class=\"btn btn-secondary btn-sm\" onclick=\"openEditAgentModal('" + u.id + "')\">Editar conta</button>" +
+                "<button class=\"btn btn-secondary btn-sm\" onclick=\"openWhatsappForwardModal(null, '" + u.id + "')\">Convite / WhatsApp</button>" +
+                "<button class=\"btn btn-secondary btn-sm\" onclick=\"enterTenantAgentSession('" + ten.id + "', '" + u.id + "')\">Ver Painel Agente</button>" +
+                "<button class=\"btn btn-secondary btn-sm\" onclick=\"exportClosingPDF('" + u.id + "')\">PDF (" + u.name.split(" ")[0] + ")</button>" +
+                "<button class=\"btn btn-danger btn-sm\" onclick=\"removeTenantAgent('" + u.id + "')\">Remover</button>" +
+                "</div></div>"
+              );
+            }).join("")
+          : (
+              "<div class=\"empty-box\">" +
+              "<h3>Nenhum agente cadastrado na sua grade</h3>" +
+              "<p>Adicione até " + MAX_AGENTS_PER_TENANT + " contas de agentes para começar a escalar.</p>" +
+              "<button class=\"btn\" onclick=\"addTenantAgent()\">+ Adicionar agente (0/" + MAX_AGENTS_PER_TENANT + ")</button>" +
+              "</div>"
+            );
 
-          <div class="actions no-print" style="margin-bottom:16px;">
-            <button class="btn" ${atCap ? "disabled title='Limite de 30 agentes atingido'" : ""} onclick="addTenantAgent()">
-              + Adicionar agente (${ten.agents.length}/${MAX_AGENTS_PER_TENANT})
-            </button>
-            <button class="btn btn-secondary" onclick="exportClosingPDF(null)">Gerar Fechamento Geral (PDF)</button>
-          </div>
-
-          ${ten.agents.length ? ten.agents.map(u => {
-            const fin = getAgentFinance(ten, u.id);
-            return `
-              <div class="card">
-                <div class="card-top">
-                  <div>
-                    <strong>${u.name}</strong> <span class="badge badge-role">Cód: ${u.accessCode}</span>
-                    <div style="font-size:13px;color:var(--muted);">${u.email}${u.phone ? ` • WhatsApp: ${u.phone}` : ""} • ${fin.scheduledDaysCount} dia(s) escalado(s)</div>
-                  </div>
-                </div>
-
-                <div class="account-finance">
-                  <div><span style="color:var(--muted);">Acumulado</span><strong>${formatBRL(fin.earned)}</strong></div>
-                  <div><span style="color:var(--muted);">Já pago</span><strong>${formatBRL(fin.paid)}</strong></div>
-                  <div><span style="color:var(--muted);">Total a receber</span><strong style="color:var(--gold-bright);">${formatBRL(fin.balanceDue)}</strong></div>
-                </div>
-
-                <div class="actions no-print">
-                  <button class="btn btn-sm" ${fin.balanceDue <= 0 ? "disabled" : ""} onclick="openPayModal('${u.id}')">Registrar pagamento</button>
-                  <button class="btn btn-secondary btn-sm" onclick="openEditAgentModal('${u.id}')">Editar conta</button>
-                  <button class="btn btn-secondary btn-sm" onclick="openWhatsappForwardModal(null, '${u.id}')">Convite / WhatsApp</button>
-                  <button class="btn btn-secondary btn-sm" onclick="enterTenantAgentSession('${ten.id}', '${u.id}')">Ver Painel Agente</button>
-                  <button class="btn btn-secondary btn-sm" onclick="exportClosingPDF('${u.id}')">PDF (${u.name.split(" ")[0]})</button>
-                  <button class="btn btn-danger btn-sm" onclick="removeTenantAgent('${u.id}')">Remover</button>
-                </div>
-              </div>
-            `;
-          }).join("") : `
-            <div class="empty-box">
-              <h3>Nenhum agente cadastrado na sua grade</h3>
-              <p>Adicione até ${MAX_AGENTS_PER_TENANT} contas de agentes para começar a escalar.</p>
-              <button class="btn" onclick="addTenantAgent()">+ Adicionar agente (0/${MAX_AGENTS_PER_TENANT})</button>
-            </div>
-          `}
-
-          ${ten.payouts.length ? `
-            <div class="section-header">
-              <h2 style="font-size:18px;">Histórico de pagamentos</h2>
-            </div>
-            ${ten.payouts.slice().reverse().map(p => {
+        const payoutsHtml = ten.payouts.length
+          ? "<div class=\"section-header\"><h2 style=\"font-size:18px;\">Histórico de pagamentos</h2></div>" +
+            ten.payouts.slice().reverse().map(p => {
               const ag = ten.agents.find(u => u.id === p.agentId);
-              return `
-                <div class="card" style="padding:10px 14px;">
-                  <div class="card-top" style="margin:0;">
-                    <span><strong>${ag ? ag.name : "Agente"}</strong> • ${new Date(p.paidAt).toLocaleString("pt-BR")}</span>
-                    <strong style="color:var(--gold-bright);">${formatBRL(p.amount)}</strong>
-                  </div>
-                  ${p.note ? `<div style="font-size:12px;color:var(--muted);margin-top:4px;">${p.note}</div>` : ""}
-                </div>
-              `;
-            }).join("")}
-          ` : ""}
-        `;
+              return (
+                "<div class=\"card\" style=\"padding:10px 14px;\">" +
+                "<div class=\"card-top\" style=\"margin:0;\"><span><strong>" + (ag ? ag.name : "Agente") + "</strong> • " + new Date(p.paidAt).toLocaleString("pt-BR") + "</span><strong style=\"color:var(--gold-bright);\">" + formatBRL(p.amount) + "</strong></div>" +
+                (p.note ? "<div style=\"font-size:12px;color:var(--muted);margin-top:4px;\">" + p.note + "</div>" : "") +
+                "</div>"
+              );
+            }).join("")
+          : "";
+
+        app.innerHTML = (
+          "<div class=\"eyebrow\">" + ten.companyName + " • Grade de até " + MAX_AGENTS_PER_TENANT + " agentes</div>" +
+          "<h1>Minha Equipe (" + ten.agents.length + "/" + MAX_AGENTS_PER_TENANT + ") & Caixa</h1>" +
+          "<div class=\"subtitle\">Adicione, edite ou remova contas de agentes da sua empresa.</div>" +
+          "<div class=\"actions no-print\" style=\"margin-bottom:16px;\">" +
+          "<button class=\"btn\" " + (atCap ? "disabled title=\"Limite de 30 agentes atingido\" " : "") + "onclick=\"addTenantAgent()\">+ Adicionar agente (" + ten.agents.length + "/" + MAX_AGENTS_PER_TENANT + ")</button>" +
+          "<button class=\"btn btn-secondary\" onclick=\"exportClosingPDF(null)\">Gerar Fechamento Geral (PDF)</button>" +
+          "</div>" +
+          agentsHtml +
+          payoutsHtml
+        );
       }
     }
 
-    injectLogos();
+injectLogos();
     if (isSupabaseConnected()) {
       syncFromSupabase().then(() => render());
     }
     setInterval(render, 15000);
     render();
   </script>
-</body>
-</html>
