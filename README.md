@@ -1,0 +1,2 @@
+# EscalaManager
+Gerenciamento de escala
